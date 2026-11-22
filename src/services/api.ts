@@ -33,7 +33,7 @@ export async function fetchPortfolio(category?: string): Promise<{
       projects = PORTFOLIO_PROJECTS.filter(p => p.category === category || p.primaryCategory === category);
     }
     return {
-      showreel: PORTFOLIO_PROJECTS[0],
+      showreel: PORTFOLIO_PROJECTS[0] || null,
       projects
     };
   }
@@ -42,9 +42,10 @@ export async function fetchPortfolio(category?: string): Promise<{
 /**
  * Fetch all active categories
  */
-export async function fetchCategories(): Promise<{ id?: string; name: string; slug: string; projectCount?: number }[]> {
+export async function fetchCategories(includeEmpty = false): Promise<{ id?: string; name: string; slug: string; projectCount?: number }[]> {
   try {
-    const res = await fetch(`${API_BASE}/categories`);
+    const url = includeEmpty ? `${API_BASE}/categories?includeEmpty=true` : `${API_BASE}/categories`;
+    const res = await fetch(url);
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
     if (json.success && json.data) {
@@ -52,17 +53,8 @@ export async function fetchCategories(): Promise<{ id?: string; name: string; sl
     }
     throw new Error('Invalid categories response');
   } catch (error) {
-    console.warn('Using default categories fallback:', error);
-    return [
-      { id: 'cat-1', name: 'Cinematic Reels', slug: 'cinematic-reels', projectCount: 5 },
-      { id: 'cat-2', name: 'Promotional Videos', slug: 'promotional-videos', projectCount: 6 },
-      { id: 'cat-3', name: 'Wedding Films', slug: 'wedding-films', projectCount: 5 },
-      { id: 'cat-4', name: 'Motion Graphics', slug: 'motion-graphics', projectCount: 4 },
-      { id: 'cat-5', name: 'Social Media Videos', slug: 'social-media-videos', projectCount: 2 },
-      { id: 'cat-6', name: 'After Effects Projects', slug: 'after-effects-projects', projectCount: 2 },
-      { id: 'cat-7', name: 'Video Editing Showreel', slug: 'video-editing-showreel', projectCount: 1 },
-      { id: 'cat-8', name: 'Web Development', slug: 'web-development', projectCount: 3 }
-    ];
+    console.warn('Categories API unavailable:', error);
+    return [];
   }
 }
 

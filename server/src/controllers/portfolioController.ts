@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { prisma } from '../config/db';
 import { projectSchema } from '../validation/schemas';
+import { extractGoogleDriveId, getGoogleDriveThumbnailUrl } from '../utils/googleDrive';
 
 // Helper to generate URL-safe slugs
 function slugify(text: string): string {
@@ -158,32 +159,55 @@ export async function createProject(req: Request, res: Response) {
     const validated = projectSchema.parse(req.body);
     const slug = validated.slug ? slugify(validated.slug) : slugify(validated.title);
 
-    // Check if category exists
-    const category = await prisma.category.findUnique({
-      where: { id: validated.category_id }
+    // Resolve or auto-create category
+    let category = await prisma.category.findFirst({
+      where: {
+        OR: [
+          { id: validated.category_id },
+          { name: { equals: validated.category_id } }
+        ]
+      }
     });
 
     if (!category) {
-      return res.status(400).json({
-        success: false,
-        message: `Category with ID ${validated.category_id} does not exist.`
+      const catSlug = slugify(validated.category_id);
+      category = await prisma.category.create({
+        data: {
+          name: validated.category_id,
+          slug: catSlug,
+          sort_order: 1,
+          is_active: true
+        }
       });
+    }
+
+    // Parse Google Drive Video URL if provided
+    let fileIds = validated.file_ids;
+    let thumbnailUrl = validated.thumbnail_url;
+    if (validated.video_url) {
+      const driveId = extractGoogleDriveId(validated.video_url);
+      if (driveId) {
+        fileIds = JSON.stringify([driveId]);
+        if (!thumbnailUrl || thumbnailUrl.trim() === '') {
+          thumbnailUrl = getGoogleDriveThumbnailUrl(driveId) || '';
+        }
+      }
     }
 
     const project = await prisma.project.create({
       data: {
         title: validated.title,
         slug,
-        category_id: validated.category_id,
+        category_id: category.id,
         description: validated.description,
         client_name: validated.client_name,
         duration: validated.duration,
         video_url: validated.video_url,
-        thumbnail_url: validated.thumbnail_url,
+        thumbnail_url: thumbnailUrl,
         tools_used: validated.tools_used,
         is_featured: validated.is_featured,
         sort_order: validated.sort_order,
-        file_ids: validated.file_ids,
+        file_ids: fileIds,
         aspect_ratio: validated.aspect_ratio,
         fps: validated.fps,
         resolution: validated.resolution,
@@ -228,9 +252,21 @@ export async function updateProject(req: Request, res: Response) {
       return res.status(404).json({ success: false, message: 'Project not found' });
     }
 
+    // Parse Google Drive Video URL if updated
+    const updateData: any = { ...validated };
+    if (validated.video_url) {
+      const driveId = extractGoogleDriveId(validated.video_url);
+      if (driveId) {
+        updateData.file_ids = JSON.stringify([driveId]);
+        if (!validated.thumbnail_url || validated.thumbnail_url.trim() === '') {
+          updateData.thumbnail_url = getGoogleDriveThumbnailUrl(driveId) || existing.thumbnail_url;
+        }
+      }
+    }
+
     const updated = await prisma.project.update({
       where: { id },
-      data: validated,
+      data: updateData,
       include: { category: true }
     });
 

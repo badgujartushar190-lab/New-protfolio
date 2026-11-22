@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { X, Play, ArrowRight, ExternalLink, Sliders, Film, Sparkles, CheckCircle, RefreshCw } from 'lucide-react';
+import { X, Play, ArrowRight, ExternalLink, Sliders, Film, Sparkles, CheckCircle, RefreshCw, Maximize2, Info } from 'lucide-react';
 import { Project } from '../../types';
-import { getDriveEmbedUrl } from '../../data/portfolioData';
+import { extractGoogleDriveId, getGoogleDriveEmbedUrl } from '../../utils/googleDrive';
 import { LiquidBadge } from '../ui/LiquidBadge';
 import { LiquidButton } from '../ui/LiquidButton';
 
@@ -40,13 +40,19 @@ export const CinemaLightboxModal: React.FC<CinemaLightboxModalProps> = ({
 
   if (!project) return null;
 
-  // Determine active video stream / fileId
+  // Determine active video stream / fileId from videoUrl, fileIds, or fileId
   const allFileIds = project.fileIds && project.fileIds.length > 0
     ? project.fileIds
-    : project.fileId ? [project.fileId] : [];
+    : project.videoUrl && extractGoogleDriveId(project.videoUrl)
+      ? [extractGoogleDriveId(project.videoUrl)!]
+      : project.fileId ? [project.fileId] : [];
 
-  const activeFileId = allFileIds[selectedCutIndex] || allFileIds[0];
-  const videoEmbedUrl = activeFileId ? getDriveEmbedUrl(activeFileId) : null;
+  const activeFileId = allFileIds[selectedCutIndex] || allFileIds[0] || (project.videoUrl ? extractGoogleDriveId(project.videoUrl) : null);
+  const videoEmbedUrl = activeFileId 
+    ? getGoogleDriveEmbedUrl(activeFileId) 
+    : project.videoUrl || null;
+
+  const rawDriveViewUrl = activeFileId ? `https://drive.google.com/file/d/${activeFileId}/view?usp=sharing` : null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
@@ -79,6 +85,18 @@ export const CinemaLightboxModal: React.FC<CinemaLightboxModalProps> = ({
                 {project.fps}
               </span>
             )}
+            {rawDriveViewUrl && (
+              <a
+                href={rawDriveViewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors"
+                title="Open in Google Drive"
+              >
+                <span>Google Drive</span>
+                <ExternalLink size={12} />
+              </a>
+            )}
             <button
               onClick={onClose}
               className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
@@ -96,7 +114,7 @@ export const CinemaLightboxModal: React.FC<CinemaLightboxModalProps> = ({
               {isLoadingVideo && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-obsidian text-white/70 z-10 gap-3">
                   <RefreshCw className="w-8 h-8 animate-spin text-royalViolet" />
-                  <p className="text-xs font-mono tracking-wider">Connecting Video Stream...</p>
+                  <p className="text-xs font-mono tracking-wider">Connecting Google Drive Stream...</p>
                 </div>
               )}
               <iframe
@@ -209,11 +227,19 @@ export const CinemaLightboxModal: React.FC<CinemaLightboxModalProps> = ({
             </div>
           </div>
 
+          {/* Drive Playback Notice */}
+          <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center gap-2.5 text-xs text-white/70">
+            <Info size={16} className="text-royalViolet flex-shrink-0" />
+            <span>
+              Direct embedded streaming powered by Google Drive. Ensure your Drive link sharing is set to <strong className="text-white">"Anyone with the link can view"</strong> for public playback.
+            </span>
+          </div>
+
           {/* Tools & Workflow Tags */}
           <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-white/50 font-mono">Tools:</span>
-              {project.tools.map((tool) => (
+              {project.tools && project.tools.map((tool) => (
                 <span
                   key={tool}
                   className="px-2.5 py-1 rounded-lg bg-white/10 text-white text-xs font-semibold"

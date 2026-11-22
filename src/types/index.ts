@@ -1,13 +1,4 @@
-export type CategoryType = 
-  | 'All Projects'
-  | 'Video Editing'
-  | 'Cinematic Reels'
-  | 'Promotional Videos'
-  | 'Wedding Films'
-  | 'Motion Graphics'
-  | 'Social Media Videos'
-  | 'After Effects Projects'
-  | 'Web Development';
+export type CategoryType = string;
 
 export interface Project {
   id: string | number;

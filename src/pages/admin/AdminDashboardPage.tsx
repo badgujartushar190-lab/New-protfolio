@@ -14,6 +14,7 @@ import {
   fetchSiteContent, updateAdminSiteContentApi, uploadMediaApi 
 } from '../../services/api';
 import { Project } from '../../types';
+import { extractGoogleDriveId, getGoogleDriveEmbedUrl, getGoogleDriveThumbnailUrl } from '../../utils/googleDrive';
 import { BackgroundOrbs } from '../../components/layout/BackgroundOrbs';
 import { LiquidGlassCard } from '../../components/ui/LiquidGlassCard';
 import { LiquidBadge } from '../../components/ui/LiquidBadge';
@@ -61,6 +62,12 @@ export const AdminDashboardPage: React.FC = () => {
     aspect_ratio: '16:9'
   });
   const [projectSaving, setProjectSaving] = useState(false);
+  const [isCustomCategory, setIsCustomCategory] = useState(false);
+  const [showDrivePreview, setShowDrivePreview] = useState(true);
+
+  const detectedDriveId = useMemo(() => {
+    return extractGoogleDriveId(projectForm.video_url);
+  }, [projectForm.video_url]);
 
   // Category Modal State (Add / Edit)
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
@@ -124,7 +131,7 @@ export const AdminDashboardPage: React.FC = () => {
     try {
       const [portRes, catRes, enqRes, siteRes] = await Promise.all([
         fetchPortfolio(),
-        fetchCategories(),
+        fetchCategories(true),
         fetchAdminEnquiriesApi(token),
         fetchSiteContent()
       ]);
@@ -196,9 +203,10 @@ export const AdminDashboardPage: React.FC = () => {
   // --- Project CRUD Handlers ---
   const handleOpenAddProject = () => {
     setEditingProject(null);
+    setIsCustomCategory(categories.length === 0);
     setProjectForm({
       title: '',
-      category_id: categories[0]?.id || '',
+      category_id: categories[0]?.id || categories[0]?.name || '',
       description: '',
       client_name: '',
       duration: '1:00',
@@ -216,13 +224,14 @@ export const AdminDashboardPage: React.FC = () => {
   const handleOpenEditProject = (proj: Project) => {
     setEditingProject(proj);
     const cat = categories.find(c => c.name === proj.category);
+    setIsCustomCategory(false);
     setProjectForm({
       title: proj.title,
-      category_id: (proj as any).categoryId || cat?.id || categories[0]?.id || '',
+      category_id: (proj as any).categoryId || cat?.id || proj.category || '',
       description: proj.description,
       client_name: proj.client || '',
       duration: proj.duration || '1:00',
-      video_url: proj.videoUrl || '',
+      video_url: proj.videoUrl || (proj.fileIds && proj.fileIds[0] ? `https://drive.google.com/file/d/${proj.fileIds[0]}/view` : ''),
       thumbnail_url: proj.thumbnail,
       tools_used: proj.tools.join(', '),
       is_featured: !!proj.featured,
@@ -255,10 +264,10 @@ export const AdminDashboardPage: React.FC = () => {
   };
 
   const handleDeleteProject = async (id: string, title: string) => {
-    if (!token || !window.confirm(`Are you sure you want to delete "${title}"?`)) return;
+    if (!token || !window.confirm(`Are you sure you want to delete "${title}"?\n\n🛡️ NOTE: This only removes the project from your website portfolio database. Your original Google Drive video file remains completely safe and untouched.`)) return;
     try {
       await deleteAdminProjectApi(id, token);
-      showToast(`Project "${title}" deleted.`);
+      showToast(`Project "${title}" removed from website. Drive files untouched.`);
       refreshAllData();
     } catch (err: any) {
       alert(err.message || 'Error deleting project');
@@ -676,84 +685,106 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
 
             {/* Projects Table / Cards Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredProjects.map(proj => (
-                <LiquidGlassCard key={proj.id} variant="elevated" className="p-4 border border-white flex flex-col justify-between">
-                  <div>
-                    {/* Thumbnail */}
-                    <div className="relative aspect-video rounded-xl overflow-hidden bg-obsidian mb-3 shadow-sm">
-                      <img src={proj.thumbnail} alt={proj.title} className="w-full h-full object-cover" />
-                      <div className="absolute top-2 left-2">
-                        <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-white/90 text-obsidian shadow-sm">
-                          {proj.category}
-                        </span>
+            {filteredProjects.length === 0 ? (
+              <div className="p-12 text-center rounded-3xl liquid-glass border border-white space-y-4">
+                <div className="w-12 h-12 rounded-2xl liquid-glass flex items-center justify-center mx-auto text-royalViolet shadow-liquid-sm">
+                  <Film size={24} />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="text-sm font-bold text-obsidian">No Portfolio Projects Yet</h4>
+                  <p className="text-xs text-obsidian-subtle max-w-sm mx-auto">
+                    All old sample projects have been cleaned. Paste a Google Drive video link to publish your first real video!
+                  </p>
+                </div>
+                <LiquidButton
+                  variant="primary"
+                  size="sm"
+                  onClick={handleOpenAddProject}
+                  icon={<Plus size={14} />}
+                >
+                  Add Your First Video Project
+                </LiquidButton>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredProjects.map(proj => (
+                  <LiquidGlassCard key={proj.id} variant="elevated" className="p-4 border border-white flex flex-col justify-between">
+                    <div>
+                      {/* Thumbnail */}
+                      <div className="relative aspect-video rounded-xl overflow-hidden bg-obsidian mb-3 shadow-sm">
+                        <img src={proj.thumbnail} alt={proj.title} className="w-full h-full object-cover" />
+                        <div className="absolute top-2 left-2">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-white/90 text-obsidian shadow-sm">
+                            {proj.category}
+                          </span>
+                        </div>
+                        <div className="absolute top-2 right-2">
+                          <button
+                            onClick={() => handleToggleFeatured(proj)}
+                            className={`p-1.5 rounded-full transition-colors cursor-pointer ${
+                              proj.featured ? 'bg-amber-400 text-obsidian' : 'bg-black/40 text-white hover:bg-black/60'
+                            }`}
+                            title={proj.featured ? 'Featured Showreel item' : 'Mark as Featured'}
+                          >
+                            <Star size={12} className={proj.featured ? 'fill-obsidian' : ''} />
+                          </button>
+                        </div>
+                        {proj.duration && (
+                          <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded text-[9px] font-mono bg-black/60 text-white">
+                            {proj.duration}
+                          </div>
+                        )}
                       </div>
-                      <div className="absolute top-2 right-2">
+
+                      <h4 className="text-sm font-bold text-obsidian truncate">{proj.title}</h4>
+                      <p className="text-xs text-obsidian-subtle line-clamp-2 mt-1 leading-relaxed">
+                        {proj.description}
+                      </p>
+
+                      <div className="flex flex-wrap gap-1 mt-3">
+                        {proj.tools && proj.tools.map(tool => (
+                          <span key={tool} className="text-[9px] font-semibold bg-black/[0.04] px-1.5 py-0.5 rounded text-obsidian-subtle">
+                            {tool}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Actions Footer */}
+                    <div className="mt-4 pt-3 border-t border-black/[0.05] flex items-center justify-between">
+                      <div className="flex items-center gap-1.5">
                         <button
-                          onClick={() => handleToggleFeatured(proj)}
-                          className={`p-1.5 rounded-full transition-colors cursor-pointer ${
-                            proj.featured ? 'bg-amber-400 text-obsidian' : 'bg-black/40 text-white hover:bg-black/60'
-                          }`}
-                          title={proj.featured ? 'Featured Showreel item' : 'Mark as Featured'}
+                          onClick={() => handleOpenEditProject(proj)}
+                          className="p-1.5 rounded-lg liquid-glass hover:bg-white text-obsidian cursor-pointer transition-colors"
+                          title="Edit project"
                         >
-                          <Star size={12} className={proj.featured ? 'fill-obsidian' : ''} />
+                          <Edit size={13} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteProject(String(proj.id), proj.title)}
+                          className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer transition-colors"
+                          title="Delete project"
+                        >
+                          <Trash2 size={13} />
                         </button>
                       </div>
-                      {proj.duration && (
-                        <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded text-[9px] font-mono bg-black/60 text-white">
-                          {proj.duration}
-                        </div>
+
+                      {proj.videoUrl && (
+                        <a
+                          href={proj.videoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[10px] font-bold text-royalViolet flex items-center gap-1 hover:underline"
+                        >
+                          <span>Preview Stream</span>
+                          <Play size={10} className="fill-royalViolet" />
+                        </a>
                       )}
                     </div>
-
-                    <h4 className="text-sm font-bold text-obsidian truncate">{proj.title}</h4>
-                    <p className="text-xs text-obsidian-subtle line-clamp-2 mt-1 leading-relaxed">
-                      {proj.description}
-                    </p>
-
-                    <div className="flex flex-wrap gap-1 mt-3">
-                      {proj.tools.map(tool => (
-                        <span key={tool} className="text-[9px] font-semibold bg-black/[0.04] px-1.5 py-0.5 rounded text-obsidian-subtle">
-                          {tool}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Actions Footer */}
-                  <div className="mt-4 pt-3 border-t border-black/[0.05] flex items-center justify-between">
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => handleOpenEditProject(proj)}
-                        className="p-1.5 rounded-lg liquid-glass hover:bg-white text-obsidian cursor-pointer transition-colors"
-                        title="Edit project"
-                      >
-                        <Edit size={13} />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteProject(String(proj.id), proj.title)}
-                        className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer transition-colors"
-                        title="Delete project"
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    </div>
-
-                    {proj.videoUrl && (
-                      <a
-                        href={proj.videoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[10px] font-bold text-royalViolet flex items-center gap-1 hover:underline"
-                      >
-                        <span>Preview Stream</span>
-                        <Play size={10} className="fill-royalViolet" />
-                      </a>
-                    )}
-                  </div>
-                </LiquidGlassCard>
-              ))}
-            </div>
+                  </LiquidGlassCard>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -1124,55 +1155,144 @@ export const AdminDashboardPage: React.FC = () => {
             <form onSubmit={handleSaveProject} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-obsidian mb-1">Title *</label>
+                  <label className="block text-xs font-bold text-obsidian mb-1">Project Title *</label>
                   <input
                     type="text"
+                    placeholder="e.g. Nike Apex Campaign Commercial"
                     value={projectForm.title}
                     onChange={e => setProjectForm({ ...projectForm, title: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-black/10"
+                    className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-black/10 focus:ring-2 focus:ring-royalViolet/30 outline-none"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-obsidian mb-1">Category *</label>
-                  <select
-                    value={projectForm.category_id}
-                    onChange={e => setProjectForm({ ...projectForm, category_id: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-black/10"
-                    required
-                  >
-                    {categories.map(c => (
-                      <option key={c.id || c.name} value={c.id || c.name}>{c.name}</option>
-                    ))}
-                  </select>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-bold text-obsidian">Category *</label>
+                    <button
+                      type="button"
+                      onClick={() => setIsCustomCategory(!isCustomCategory)}
+                      className="text-[11px] font-bold text-royalViolet hover:underline"
+                    >
+                      {isCustomCategory ? "← Choose existing" : "+ New Category"}
+                    </button>
+                  </div>
+                  {isCustomCategory || categories.length === 0 ? (
+                    <input
+                      type="text"
+                      placeholder="e.g. Commercial Reels, Wedding Films..."
+                      value={projectForm.category_id}
+                      onChange={e => setProjectForm({ ...projectForm, category_id: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-black/10 focus:ring-2 focus:ring-royalViolet/30 outline-none"
+                      required
+                    />
+                  ) : (
+                    <select
+                      value={projectForm.category_id}
+                      onChange={e => setProjectForm({ ...projectForm, category_id: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-black/10 focus:ring-2 focus:ring-royalViolet/30 outline-none"
+                      required
+                    >
+                      {categories.map(c => (
+                        <option key={c.id || c.name} value={c.id || c.name}>{c.name}</option>
+                      ))}
+                    </select>
+                  )}
                 </div>
               </div>
 
+              {/* Video URL & Google Drive Integration */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-obsidian mb-1">Thumbnail URL / Path *</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-bold text-obsidian">Google Drive Video URL *</label>
+                    {detectedDriveId && (
+                      <span className="text-[10px] font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200">
+                        <CheckCircle2 size={11} /> Drive ID: {detectedDriveId.slice(0, 8)}...
+                      </span>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    value={projectForm.video_url}
+                    onChange={e => {
+                      const val = e.target.value;
+                      const dId = extractGoogleDriveId(val);
+                      setProjectForm(prev => ({
+                        ...prev,
+                        video_url: val,
+                        thumbnail_url: (dId && (!prev.thumbnail_url || prev.thumbnail_url.includes('drive.google.com/thumbnail')))
+                          ? (getGoogleDriveThumbnailUrl(dId) || prev.thumbnail_url)
+                          : prev.thumbnail_url
+                      }));
+                    }}
+                    placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing"
+                    className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-black/10 focus:ring-2 focus:ring-royalViolet/30 outline-none"
+                    required
+                  />
+                  <p className="text-[10px] text-obsidian-subtle mt-1">
+                    Paste your Google Drive link. We'll automatically convert it into an embed preview.
+                  </p>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-bold text-obsidian">Thumbnail URL / Path *</label>
+                    {detectedDriveId && (
+                      <button
+                        type="button"
+                        onClick={() => setProjectForm(prev => ({ ...prev, thumbnail_url: getGoogleDriveThumbnailUrl(detectedDriveId) || '' }))}
+                        className="text-[10px] font-bold text-royalViolet hover:underline"
+                      >
+                        Auto-fill from Drive
+                      </button>
+                    )}
+                  </div>
                   <input
                     type="text"
                     value={projectForm.thumbnail_url}
                     onChange={e => setProjectForm({ ...projectForm, thumbnail_url: e.target.value })}
-                    placeholder="https://... or /uploads/..."
-                    className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-black/10"
+                    placeholder="https://... or auto-filled from Google Drive"
+                    className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-black/10 focus:ring-2 focus:ring-royalViolet/30 outline-none"
                     required
                   />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-obsidian mb-1">Video Stream / Drive URL</label>
-                  <input
-                    type="text"
-                    value={projectForm.video_url}
-                    onChange={e => setProjectForm({ ...projectForm, video_url: e.target.value })}
-                    placeholder="https://drive.google.com/..."
-                    className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-black/10"
-                  />
+                  <p className="text-[10px] text-obsidian-subtle mt-1">
+                    Thumbnail image for cards before video is clicked.
+                  </p>
                 </div>
               </div>
+
+              {/* Live Drive Video Embed Preview */}
+              {detectedDriveId && (
+                <div className="p-3.5 rounded-2xl bg-black/[0.02] border border-black/[0.06] space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-obsidian flex items-center gap-1.5">
+                      <Play size={13} className="text-royalViolet fill-royalViolet" />
+                      Live Drive Embed Preview
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowDrivePreview(!showDrivePreview)}
+                      className="text-[11px] font-bold text-royalViolet hover:underline"
+                    >
+                      {showDrivePreview ? "Hide Preview" : "Show Preview"}
+                    </button>
+                  </div>
+                  {showDrivePreview && (
+                    <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-black shadow-inner">
+                      <iframe
+                        src={getGoogleDriveEmbedUrl(detectedDriveId) || ''}
+                        title="Drive Embed Live Preview"
+                        className="w-full h-full border-0"
+                        allow="autoplay; encrypted-media"
+                      />
+                    </div>
+                  )}
+                  <p className="text-[10px] text-obsidian-subtle">
+                    💡 Sharing note: Ensure Google Drive file sharing is set to "Anyone with the link can view".
+                  </p>
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-bold text-obsidian mb-1">Description *</label>
@@ -1180,7 +1300,8 @@ export const AdminDashboardPage: React.FC = () => {
                   rows={3}
                   value={projectForm.description}
                   onChange={e => setProjectForm({ ...projectForm, description: e.target.value })}
-                  className="w-full p-3 rounded-xl text-xs bg-white border border-black/10 resize-none"
+                  placeholder="Describe the project pacing, color grading, sound design, client goals..."
+                  className="w-full p-3 rounded-xl text-xs bg-white border border-black/10 resize-none focus:ring-2 focus:ring-royalViolet/30 outline-none"
                   required
                 />
               </div>
@@ -1192,6 +1313,7 @@ export const AdminDashboardPage: React.FC = () => {
                     type="text"
                     value={projectForm.duration}
                     onChange={e => setProjectForm({ ...projectForm, duration: e.target.value })}
+                    placeholder="1:00"
                     className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-black/10"
                   />
                 </div>
@@ -1201,6 +1323,7 @@ export const AdminDashboardPage: React.FC = () => {
                     type="text"
                     value={projectForm.tools_used}
                     onChange={e => setProjectForm({ ...projectForm, tools_used: e.target.value })}
+                    placeholder="Premiere Pro, DaVinci"
                     className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-black/10"
                   />
                 </div>
@@ -1210,6 +1333,7 @@ export const AdminDashboardPage: React.FC = () => {
                     type="text"
                     value={projectForm.resolution}
                     onChange={e => setProjectForm({ ...projectForm, resolution: e.target.value })}
+                    placeholder="4K UHD"
                     className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-black/10"
                   />
                 </div>
@@ -1221,11 +1345,19 @@ export const AdminDashboardPage: React.FC = () => {
                   id="featured-check"
                   checked={projectForm.is_featured}
                   onChange={e => setProjectForm({ ...projectForm, is_featured: e.target.checked })}
-                  className="rounded"
+                  className="rounded cursor-pointer"
                 />
-                <label htmlFor="featured-check" className="text-xs font-bold text-obsidian">
+                <label htmlFor="featured-check" className="text-xs font-bold text-obsidian cursor-pointer">
                   Mark as Featured Showreel Project
                 </label>
+              </div>
+
+              {/* Cloud Safety Notice */}
+              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-[11px] text-emerald-900">
+                <ShieldCheck size={16} className="text-emerald-600 flex-shrink-0" />
+                <span>
+                  <strong>Drive Safety Guarantee:</strong> Saving or deleting projects here only updates your website's database. Your original Google Drive files remain completely untouched.
+                </span>
               </div>
 
               <div className="pt-4 border-t border-black/[0.06] flex items-center justify-end gap-3">
@@ -1237,7 +1369,7 @@ export const AdminDashboardPage: React.FC = () => {
                   Cancel
                 </button>
                 <LiquidButton type="submit" variant="primary" size="sm" disabled={projectSaving}>
-                  {projectSaving ? 'Saving...' : 'Save Project'}
+                  {projectSaving ? 'Saving...' : (editingProject ? 'Update Project' : 'Publish Project')}
                 </LiquidButton>
               </div>
             </form>

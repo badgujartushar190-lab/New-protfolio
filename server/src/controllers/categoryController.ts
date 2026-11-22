@@ -15,8 +15,16 @@ function slugify(text: string): string {
  */
 export async function getCategories(req: Request, res: Response) {
   try {
+    const { includeEmpty } = req.query;
+
+    const whereClause: any = { is_active: true };
+    // Only return categories with at least 1 project unless includeEmpty=true is explicitly requested
+    if (includeEmpty !== 'true') {
+      whereClause.projects = { some: {} };
+    }
+
     const categories = await prisma.category.findMany({
-      where: { is_active: true },
+      where: whereClause,
       include: {
         _count: {
           select: { projects: true }

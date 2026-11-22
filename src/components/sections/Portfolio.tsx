@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Play, Sparkles, Filter, Clock, Eye, Layers, RefreshCw } from 'lucide-react';
+import { Play, Sparkles, Filter, Clock, Eye, Layers, RefreshCw, Film, ArrowRight } from 'lucide-react';
 import { PORTFOLIO_PROJECTS, PORTFOLIO_CATEGORIES } from '../../data/portfolioData';
 import { Project } from '../../types';
 import { LiquidGlassCard } from '../ui/LiquidGlassCard';
@@ -25,9 +25,11 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
         if (catData && catData.length > 0) {
           const names = ['All Projects', ...catData.map(c => c.name)];
           setCategories([...new Set(names)]);
+        } else {
+          setCategories(['All Projects']);
         }
       } catch (err) {
-        // Fallback to static categories
+        setCategories(['All Projects']);
       }
     }
     loadCategories();
@@ -43,6 +45,13 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
         const data = await fetchPortfolio(activeCategory);
         if (isMounted && data && data.projects) {
           setProjects(data.projects);
+          // If categories weren't fetched or empty, dynamically derive from projects
+          if (data.projects.length > 0) {
+            const projectCats = data.projects.map(p => p.category).filter(Boolean);
+            if (projectCats.length > 0) {
+              setCategories(prev => [...new Set(['All Projects', ...prev.filter(c => c !== 'All Projects'), ...projectCats])]);
+            }
+          }
         }
       } catch (err: any) {
         if (isMounted) {
@@ -84,42 +93,44 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
           </h2>
 
           <p className="text-base sm:text-lg text-obsidian-subtle leading-relaxed">
-            Connected to TUSHA.FX production REST API. Click any project to launch the Cinema player, stream master cuts, or inspect project timeline specs.
+            Connected to TUSHA.FX production REST API & Google Drive master playback. Click any project to launch the Cinema player, stream master cuts, or inspect project timeline specs.
           </p>
         </div>
 
-        {/* Interactive Frosted Glass Category Filter Pills (Horizontal Swipeable on iOS/Mobile) */}
-        <div className="relative mb-12">
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-2 px-1 -mx-2 sm:mx-0 sm:justify-center">
-            {categories.map((cat) => {
-              const isActive = activeCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setActiveCategory(cat)}
-                  className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide whitespace-nowrap transition-all duration-200 cursor-pointer select-none min-h-[44px] flex items-center justify-center ${
-                    isActive
-                      ? 'bg-obsidian text-white shadow-pill scale-[1.02] border border-white/20'
-                      : 'liquid-glass text-obsidian/75 hover:text-obsidian hover:bg-white shadow-liquid-sm'
-                  }`}
-                >
-                  {cat}
-                  {cat === "All Projects" && (
-                    <span className={`ml-2 text-[10px] px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-black/5 text-obsidian'}`}>
-                      {projects.length}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+        {/* Interactive Frosted Glass Category Filter Pills (Shown when categories exist) */}
+        {categories.length > 1 && (
+          <div className="relative mb-12">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-2 px-1 -mx-2 sm:mx-0 sm:justify-center">
+              {categories.map((cat) => {
+                const isActive = activeCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setActiveCategory(cat)}
+                    className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide whitespace-nowrap transition-all duration-200 cursor-pointer select-none min-h-[44px] flex items-center justify-center ${
+                      isActive
+                        ? 'bg-obsidian text-white shadow-pill scale-[1.02] border border-white/20'
+                        : 'liquid-glass text-obsidian/75 hover:text-obsidian hover:bg-white shadow-liquid-sm'
+                    }`}
+                  >
+                    {cat}
+                    {cat === "All Projects" && (
+                      <span className={`ml-2 text-[10px] px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-black/5 text-obsidian'}`}>
+                        {projects.length}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Loading Skeletons */}
         {isLoading && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 animate-pulse">
-            {[1, 2, 3, 4, 5, 6].map((n) => (
+            {[1, 2, 3].map((n) => (
               <div key={n} className="rounded-3xl liquid-glass p-4 border border-white/80 space-y-4">
                 <div className="aspect-video bg-black/10 rounded-2xl flex items-center justify-center">
                   <RefreshCw className="w-6 h-6 text-royalViolet/40 animate-spin" />
@@ -131,8 +142,48 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
           </div>
         )}
 
+        {/* Empty State when no projects added yet */}
+        {!isLoading && projects.length === 0 && (
+          <div className="max-w-2xl mx-auto my-8">
+            <LiquidGlassCard variant="elevated" className="p-8 sm:p-12 text-center border border-white space-y-6">
+              <div className="w-16 h-16 rounded-3xl liquid-glass flex items-center justify-center mx-auto text-royalViolet shadow-liquid">
+                <Film className="w-8 h-8" />
+              </div>
+
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-royalViolet/10 text-royalViolet border border-royalViolet/20">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Curating Showcase</span>
+                </div>
+                <h3 className="text-2xl font-black text-obsidian tracking-tight">
+                  Portfolio Under Dynamic Curation
+                </h3>
+                <p className="text-sm text-obsidian-subtle leading-relaxed max-w-lg mx-auto">
+                  I am currently updating this showcase with real Google Drive master edits. You can add new projects directly via the Admin Dashboard, or contact me to review private reels.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <a
+                  href="/admin"
+                  className="px-6 py-2.5 rounded-full text-xs font-bold bg-obsidian text-white shadow-pill hover:bg-black/85 transition-all flex items-center gap-2"
+                >
+                  <span>Open Admin Dashboard</span>
+                  <ArrowRight size={14} />
+                </a>
+                <a
+                  href="#contact"
+                  className="px-6 py-2.5 rounded-full text-xs font-bold text-obsidian liquid-glass hover:bg-white transition-all shadow-liquid-sm"
+                >
+                  Get in Touch
+                </a>
+              </div>
+            </LiquidGlassCard>
+          </div>
+        )}
+
         {/* Projects Grid */}
-        {!isLoading && (
+        {!isLoading && projects.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {projects.map((project) => (
               <div
@@ -205,7 +256,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                   {/* Footer Tools Pills */}
                   <div className="mt-4 pt-3 border-t border-black/[0.05] flex items-center justify-between">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      {project.tools.slice(0, 2).map((tool) => (
+                      {project.tools && project.tools.slice(0, 2).map((tool) => (
                         <span
                           key={tool}
                           className="text-[10px] font-semibold text-obsidian-muted px-2 py-0.5 rounded-full bg-black/[0.04]"
@@ -213,7 +264,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                           {tool}
                         </span>
                       ))}
-                      {project.tools.length > 2 && (
+                      {project.tools && project.tools.length > 2 && (
                         <span className="text-[10px] font-semibold text-obsidian-subtle">
                           +{project.tools.length - 2}
                         </span>
