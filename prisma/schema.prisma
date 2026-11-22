@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  password_hash String
+  role          String   @default("admin")
+  name          String   @default("Tushar Badgujar")
+  created_at    DateTime @default(now())
+
+  @@map("admins")
+}
+
+model Category {
+  id         String    @id @default(uuid())
+  name       String
+  slug       String    @unique
+  sort_order Int       @default(0)
+  is_active  Boolean   @default(true)
+  created_at DateTime  @default(now())
+  projects   Project[]
+
+  @@map("categories")
+}
+
+model Project {
+  id            String    @id @default(uuid())
+  title         String
+  slug          String    @unique
+  category_id   String
+  category      Category  @relation(fields: [category_id], references: [id], onDelete: Cascade)
+  description   String
+  client_name   String?
+  duration      String?
+  video_url     String?
+  thumbnail_url String
+  tools_used    String    @default("Premiere Pro") // Stored as comma-separated or JSON string
+  is_featured   Boolean   @default(false)
+  sort_order    Int       @default(0)
+  file_ids      String?   // JSON array of Google Drive / cloud stream IDs
+  aspect_ratio  String?   @default("16:9")
+  fps           String?   @default("60 FPS")
+  resolution    String?   @default("4K UHD")
+  tags          String?   // JSON string array of tags
+  live_url      String?
+  github_url    String?
+  created_at    DateTime  @default(now())
+
+  @@map("projects")
+}
+
+model Enquiry {
+  id           String   @id @default(uuid())
+  name         String
+  email        String
+  phone        String?
+  project_type String
+  budget       String?
+  message      String
+  status       String   @default("new") // ['new', 'in_review', 'replied', 'archived']
+  admin_notes  String?
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  @@map("enquiries")
+}
+
+model SiteSetting {
+  id                 String   @id @default("default")
+  hero_title         String
+  hero_subtitle      String
+  showreel_url       String
+  about_text         String
+  services_json      String   // JSON string of all services & packages
+  pricing_json       String   // JSON string of pricing tiers
+  testimonials_json  String   // JSON string of client testimonials
+  contact_email      String   @default("badgujartushar190@gmail.com")
+  contact_phone      String   @default("+91 7984909192")
+  social_links_json  String   // JSON string of all social channels
+  updated_at         DateTime @updatedAt
+
+  @@map("site_settings")
+}
