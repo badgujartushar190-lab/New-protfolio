@@ -11,7 +11,7 @@ export interface Project {
   fileIds?: string[];
   fileId?: string;
   duration?: string;
-  aspectRatio?: '16:9' | '9:16' | '1:1' | '2.39:1';
+  aspectRatio?: '16:9' | '9:16' | '1:1' | '2.39:1' | '4:5' | string;
   tools: string[];
   client?: string;
   year?: string;

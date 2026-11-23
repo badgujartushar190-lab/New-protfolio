@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { prisma } from '../config/db';
 import { categorySchema } from '../validation/schemas';
+import { getWeddingFolderVideos } from '../services/googleDriveFolderService';
 
 function slugify(text: string): string {
   return text
@@ -25,12 +26,18 @@ export async function getCategories(req: Request, res: Response) {
       orderBy: { sort_order: 'asc' }
     });
 
+    let weddingDriveCount = 0;
+    try {
+      const driveVids = await getWeddingFolderVideos();
+      weddingDriveCount = driveVids.length;
+    } catch (e) {}
+
     const formatted = categories.map(c => ({
       id: c.id,
       name: c.name,
       slug: c.slug,
       sortOrder: c.sort_order,
-      projectCount: c._count.projects
+      projectCount: c.name === 'Wedding & Event Films' ? c._count.projects + weddingDriveCount : c._count.projects
     }));
 
     return res.json({

@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { prisma } from '../config/db';
 import { projectSchema } from '../validation/schemas';
 import { extractGoogleDriveId, getGoogleDriveThumbnailUrl } from '../utils/googleDrive';
+import { getWeddingFolderVideos } from '../services/googleDriveFolderService';
 
 // Helper to generate URL-safe slugs
 function slugify(text: string): string {
@@ -82,21 +83,50 @@ export async function getPortfolio(req: Request, res: Response) {
       createdAt: p.created_at
     }));
 
+    // Check if category request includes Wedding & Event Films
+    const isWeddingCat = category && (
+      String(category).toLowerCase() === 'wedding & event films' ||
+      String(category).toLowerCase() === 'wedding-event-films'
+    );
+    const isAllCat = !category || category === 'All Projects' || category === 'All';
+
+    let allCombinedProjects: any[] = [...formattedProjects];
+
+    if (isWeddingCat || isAllCat) {
+      try {
+        const driveWeddingVideos = await getWeddingFolderVideos();
+        allCombinedProjects = [...allCombinedProjects, ...driveWeddingVideos];
+      } catch (err) {
+        console.warn('Could not fetch wedding drive videos for portfolio:', err);
+      }
+    }
+
+    const primaryShowreel = showreel ? {
+      id: showreel.id,
+      title: showreel.title,
+      slug: showreel.slug,
+      category: showreel.category.name,
+      videoUrl: showreel.video_url,
+      thumbnail: showreel.thumbnail_url,
+      tools: showreel.tools_used.split(',').map(t => t.trim()),
+      fileIds: showreel.file_ids ? JSON.parse(showreel.file_ids) : []
+    } : (allCombinedProjects[0] ? {
+      id: allCombinedProjects[0].id,
+      title: allCombinedProjects[0].title,
+      slug: (allCombinedProjects[0] as any).slug || 'wedding-reel-master',
+      category: allCombinedProjects[0].category,
+      videoUrl: allCombinedProjects[0].videoUrl,
+      thumbnail: allCombinedProjects[0].thumbnail,
+      tools: allCombinedProjects[0].tools,
+      fileIds: allCombinedProjects[0].fileIds
+    } : null);
+
     return res.json({
       success: true,
-      count: formattedProjects.length,
+      count: allCombinedProjects.length,
       data: {
-        showreel: showreel ? {
-          id: showreel.id,
-          title: showreel.title,
-          slug: showreel.slug,
-          category: showreel.category.name,
-          videoUrl: showreel.video_url,
-          thumbnail: showreel.thumbnail_url,
-          tools: showreel.tools_used.split(',').map(t => t.trim()),
-          fileIds: showreel.file_ids ? JSON.parse(showreel.file_ids) : []
-        } : null,
-        projects: formattedProjects
+        showreel: primaryShowreel,
+        projects: allCombinedProjects
       }
     });
   } catch (error: any) {

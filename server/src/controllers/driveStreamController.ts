@@ -1,0 +1,117 @@
+import { Request, Response } from 'express';
+import { getWeddingFolderVideos } from '../services/googleDriveFolderService';
+
+/**
+ * GET /api/drive/wedding-videos
+ * Returns the list of video files from the Google Drive Wedding & Event folder
+ */
+export async function getWeddingVideosHandler(req: Request, res: Response) {
+  try {
+    const forceRefresh = req.query.refresh === 'true';
+    const videos = await getWeddingFolderVideos(forceRefresh);
+
+    return res.json({
+      success: true,
+      count: videos.length,
+      category: 'Wedding & Event Films',
+      folderId: '1DWpN2HnX155PFo2Zoxgrn1e_8yJ6HEXS',
+      data: videos
+    });
+  } catch (error: any) {
+    console.error('getWeddingVideosHandler error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch wedding videos from Google Drive folder',
+      error: error.message
+    });
+  }
+}
+
+/**
+ * GET /api/drive/stream/:fileId
+ * Streams video directly from Google Drive with HTTP Range support for seeking & buffering
+ */
+export async function streamVideoHandler(req: Request, res: Response) {
+  const { fileId } = req.params;
+
+  if (!fileId || !/^[a-zA-Z0-9_-]{20,}$/.test(fileId)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid Google Drive File ID'
+    });
+  }
+
+  const range = req.headers.range;
+  const driveUrl = `https://drive.usercontent.google.com/download?id=${fileId}&export=download`;
+
+  const headers: Record<string, string> = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+  };
+
+  if (range) {
+    headers['Range'] = range;
+  }
+
+  try {
+    const upstreamRes = await fetch(driveUrl, { headers });
+
+    if (!upstreamRes.ok && upstreamRes.status !== 206) {
+      console.warn(`Upstream Google Drive stream returned status ${upstreamRes.status} for ${fileId}`);
+      return res.status(upstreamRes.status).json({
+        success: false,
+        message: `Google Drive stream returned status ${upstreamRes.status}`,
+        fileId
+      });
+    }
+
+    const contentType = upstreamRes.headers.get('content-type') || 'video/mp4';
+    const contentLength = upstreamRes.headers.get('content-length');
+    const contentRange = upstreamRes.headers.get('content-range');
+    const acceptRanges = upstreamRes.headers.get('accept-ranges') || 'bytes';
+
+    res.status(upstreamRes.status);
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Accept-Ranges', acceptRanges);
+
+    if (contentLength) {
+      res.setHeader('Content-Length', contentLength);
+    }
+    if (contentRange) {
+      res.setHeader('Content-Range', contentRange);
+    }
+
+    // Cache control for media streaming
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+
+    if (!upstreamRes.body) {
+      return res.end();
+    }
+
+    // Pipe upstream response stream to Express response
+    const reader = upstreamRes.body.getReader();
+
+    req.on('close', () => {
+      reader.cancel().catch(() => {});
+    });
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!res.write(value)) {
+        await new Promise(resolve => res.once('drain', resolve));
+      }
+    }
+
+    return res.end();
+  } catch (err: any) {
+    console.error(`Streaming error for fileId ${fileId}:`, err.message);
+    if (!res.headersSent) {
+      return res.status(502).json({
+        success: false,
+        message: 'Error streaming video from Google Drive upstream',
+        error: err.message
+      });
+    }
+    res.end();
+  }
+}

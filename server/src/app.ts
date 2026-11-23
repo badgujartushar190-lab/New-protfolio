@@ -10,6 +10,7 @@ import siteContentRoutes from './routes/siteContentRoutes';
 import enquiryRoutes from './routes/enquiryRoutes';
 import authRoutes from './routes/authRoutes';
 import adminRoutes from './routes/adminRoutes';
+import driveRoutes from './routes/driveRoutes';
 import { apiLimiter } from './middleware/rateLimiter';
 
 dotenv.config();
@@ -62,6 +63,7 @@ app.use('/api/portfolio', portfolioRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/site-content', siteContentRoutes);
 app.use('/api/enquiries', enquiryRoutes);
+app.use('/api/drive', driveRoutes);
 
 // Mount Auth & Admin APIs
 app.use('/api/auth', authRoutes);

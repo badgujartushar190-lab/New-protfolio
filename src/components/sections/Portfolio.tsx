@@ -117,7 +117,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
           </h2>
 
           <p className="text-base sm:text-lg text-obsidian-subtle leading-relaxed">
-            Explore 6 specialized editing categories. All master cuts and commercial reels stream directly inside the high-resolution Cinema Player.
+            Explore 6 specialized editing categories. Master cuts stream directly inside the high-resolution Cinema Player with native aspect ratio playback.
           </p>
         </div>
 
@@ -143,7 +143,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                   )}
                   <span>{cat}</span>
                   {catProjectsCount > 0 && (
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-black/5 text-obsidian'}`}>
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-black/5 text-obsidian font-bold'}`}>
                       {catProjectsCount}
                     </span>
                   )}
@@ -257,6 +257,8 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
             <div className="space-y-16">
               {CATEGORY_SHOWCASE_DATA.map((cat) => {
                 const catProjects = getCategoryProjects(cat.name);
+                const isWedding = cat.name === 'Wedding & Event Films';
+
                 return (
                   <div key={cat.slug} id={`category-${cat.slug}`} className="space-y-6 pt-6">
                     {/* Category Subsection Header */}
@@ -273,6 +275,11 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                             <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-royalViolet/10 text-royalViolet">
                               {cat.badge}
                             </span>
+                            {isWedding && (
+                              <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                Google Drive Synced
+                              </span>
+                            )}
                           </div>
                           <p className="text-xs text-obsidian-subtle mt-0.5">
                             {cat.tagline}
@@ -280,7 +287,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-3">
                         <span className="text-xs font-mono text-obsidian-subtle">
                           Tools: {cat.tools.join(', ')}
                         </span>
@@ -289,51 +296,65 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
 
                     {/* If Category Has Projects: Render Live Video Cards */}
                     {catProjects.length > 0 ? (
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                        {catProjects.map((project) => (
-                          <div
-                            key={project.id}
-                            onClick={() => onOpenProject(project)}
-                            className="group cursor-pointer"
-                          >
-                            <LiquidGlassCard
-                              variant="elevated"
-                              hoverEffect
-                              className="p-3.5 sm:p-4 border border-white/95 h-full flex flex-col justify-between"
+                      <div className={`grid ${
+                        isWedding 
+                          ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6' 
+                          : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8'
+                      }`}>
+                        {catProjects.map((project) => {
+                          const isPortrait = project.aspectRatio === '9:16' || project.aspectRatio === '4:5' || (project as any).orientation === 'portrait';
+
+                          return (
+                            <div
+                              key={project.id}
+                              onClick={() => onOpenProject(project)}
+                              className="group cursor-pointer"
                             >
-                              <div className="relative aspect-video rounded-2xl overflow-hidden bg-obsidian mb-4 shadow-sm">
-                                <img
-                                  src={project.thumbnail}
-                                  alt={project.title}
-                                  loading="lazy"
-                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-obsidian/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
-                                <div className="absolute inset-0 flex items-center justify-center">
-                                  <div className="w-13 h-13 rounded-full liquid-glass-elevated flex items-center justify-center text-obsidian group-hover:scale-115 group-hover:bg-white shadow-liquid-hover transition-all duration-300 border border-white">
-                                    <Play className="w-5 h-5 fill-obsidian text-obsidian ml-0.5" />
+                              <LiquidGlassCard
+                                variant="elevated"
+                                hoverEffect
+                                className="p-3 sm:p-3.5 border border-white/95 h-full flex flex-col justify-between"
+                              >
+                                <div className={`relative ${
+                                  isPortrait ? 'aspect-[9/16] max-h-[380px]' : 'aspect-video'
+                                } rounded-2xl overflow-hidden bg-obsidian mb-3 shadow-sm flex items-center justify-center`}>
+                                  <img
+                                    src={project.thumbnail}
+                                    alt={project.title}
+                                    loading="lazy"
+                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                                  />
+                                  <div className="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-obsidian/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+                                  <div className="absolute inset-0 flex items-center justify-center">
+                                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full liquid-glass-elevated flex items-center justify-center text-obsidian group-hover:scale-115 group-hover:bg-white shadow-liquid-hover transition-all duration-300 border border-white">
+                                      <Play className="w-5 h-5 fill-obsidian text-obsidian ml-0.5" />
+                                    </div>
+                                  </div>
+                                  <div className="absolute top-2.5 left-2.5">
+                                    <span className="px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-white/90 text-obsidian shadow-sm backdrop-blur-md">
+                                      {isPortrait ? '9:16 Reel' : '16:9'}
+                                    </span>
+                                  </div>
+                                  {project.duration && (
+                                    <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[9px] font-mono font-medium bg-black/60 text-white backdrop-blur-md">
+                                      {project.duration}
+                                    </div>
+                                  )}
+                                  <div className="absolute bottom-2 inset-x-2.5 flex items-center justify-between text-white/90 text-[9px] font-mono">
+                                    <span>{project.resolution || '4K UHD'}</span>
+                                    <span>{project.fps || '60 FPS'}</span>
                                   </div>
                                 </div>
-                                <div className="absolute top-3 left-3">
-                                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-white/85 text-obsidian shadow-sm backdrop-blur-md border border-white/90">
-                                    {project.category}
-                                  </span>
-                                </div>
-                                {project.duration && (
-                                  <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-black/60 text-white backdrop-blur-md">
-                                    {project.duration}
-                                  </div>
-                                )}
-                              </div>
-                              <h4 className="text-base font-bold text-obsidian group-hover:text-royalViolet transition-colors line-clamp-1">
-                                {project.title}
-                              </h4>
-                              <p className="text-xs text-obsidian-subtle line-clamp-2 mt-1">
-                                {project.description}
-                              </p>
-                            </LiquidGlassCard>
-                          </div>
-                        ))}
+                                <h4 className="text-sm sm:text-base font-bold text-obsidian group-hover:text-royalViolet transition-colors line-clamp-1">
+                                  {project.title}
+                                </h4>
+                                <p className="text-xs text-obsidian-subtle line-clamp-2 mt-1">
+                                  {project.description}
+                                </p>
+                              </LiquidGlassCard>
+                            </div>
+                          );
+                        })}
                       </div>
                     ) : (
                       /* Category Dedicated Coming Soon State */
@@ -397,6 +418,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                 deliverables: ['Master Cut', 'Color Grade', '4K UHD Delivery']
               };
               const catProjects = getCategoryProjects(activeCategory);
+              const isWedding = activeCategory === 'Wedding & Event Films';
 
               return (
                 <div className="space-y-8">
@@ -417,6 +439,11 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                           <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-royalViolet/10 text-royalViolet">
                             {currentCat.badge}
                           </span>
+                          {isWedding && (
+                            <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                              Google Drive Synced
+                            </span>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-3">
@@ -457,51 +484,65 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
 
                   {/* Projects Grid for this Category */}
                   {catProjects.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                      {catProjects.map((project) => (
-                        <div
-                          key={project.id}
-                          onClick={() => onOpenProject(project)}
-                          className="group cursor-pointer"
-                        >
-                          <LiquidGlassCard
-                            variant="elevated"
-                            hoverEffect
-                            className="p-3.5 sm:p-4 border border-white/95 h-full flex flex-col justify-between"
+                    <div className={`grid ${
+                      isWedding
+                        ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6'
+                        : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8'
+                    }`}>
+                      {catProjects.map((project) => {
+                        const isPortrait = project.aspectRatio === '9:16' || project.aspectRatio === '4:5' || (project as any).orientation === 'portrait';
+
+                        return (
+                          <div
+                            key={project.id}
+                            onClick={() => onOpenProject(project)}
+                            className="group cursor-pointer"
                           >
-                            <div className="relative aspect-video rounded-2xl overflow-hidden bg-obsidian mb-4 shadow-sm">
-                              <img
-                                src={project.thumbnail}
-                                alt={project.title}
-                                loading="lazy"
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                              />
-                              <div className="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-obsidian/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
-                              <div className="absolute inset-0 flex items-center justify-center">
-                                <div className="w-13 h-13 rounded-full liquid-glass-elevated flex items-center justify-center text-obsidian group-hover:scale-115 group-hover:bg-white shadow-liquid-hover transition-all duration-300 border border-white">
-                                  <Play className="w-5 h-5 fill-obsidian text-obsidian ml-0.5" />
+                            <LiquidGlassCard
+                              variant="elevated"
+                              hoverEffect
+                              className="p-3 sm:p-3.5 border border-white/95 h-full flex flex-col justify-between"
+                            >
+                              <div className={`relative ${
+                                isPortrait ? 'aspect-[9/16] max-h-[380px]' : 'aspect-video'
+                              } rounded-2xl overflow-hidden bg-obsidian mb-3 shadow-sm flex items-center justify-center`}>
+                                <img
+                                  src={project.thumbnail}
+                                  alt={project.title}
+                                  loading="lazy"
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-obsidian/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full liquid-glass-elevated flex items-center justify-center text-obsidian group-hover:scale-115 group-hover:bg-white shadow-liquid-hover transition-all duration-300 border border-white">
+                                    <Play className="w-5 h-5 fill-obsidian text-obsidian ml-0.5" />
+                                  </div>
+                                </div>
+                                <div className="absolute top-2.5 left-2.5">
+                                  <span className="px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-white/90 text-obsidian shadow-sm backdrop-blur-md">
+                                    {isPortrait ? '9:16 Reel' : '16:9'}
+                                  </span>
+                                </div>
+                                {project.duration && (
+                                  <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[9px] font-mono font-medium bg-black/60 text-white backdrop-blur-md">
+                                    {project.duration}
+                                  </div>
+                                )}
+                                <div className="absolute bottom-2 inset-x-2.5 flex items-center justify-between text-white/90 text-[9px] font-mono">
+                                  <span>{project.resolution || '4K UHD'}</span>
+                                  <span>{project.fps || '60 FPS'}</span>
                                 </div>
                               </div>
-                              <div className="absolute top-3 left-3">
-                                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-white/85 text-obsidian shadow-sm backdrop-blur-md border border-white/90">
-                                  {project.category}
-                                </span>
-                              </div>
-                              {project.duration && (
-                                <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-black/60 text-white backdrop-blur-md">
-                                  {project.duration}
-                                </div>
-                              )}
-                            </div>
-                            <h4 className="text-base font-bold text-obsidian group-hover:text-royalViolet transition-colors line-clamp-1">
-                              {project.title}
-                            </h4>
-                            <p className="text-xs text-obsidian-subtle line-clamp-2 mt-1">
-                              {project.description}
-                            </p>
-                          </LiquidGlassCard>
-                        </div>
-                      ))}
+                              <h4 className="text-sm sm:text-base font-bold text-obsidian group-hover:text-royalViolet transition-colors line-clamp-1">
+                                {project.title}
+                              </h4>
+                              <p className="text-xs text-obsidian-subtle line-clamp-2 mt-1">
+                                {project.description}
+                              </p>
+                            </LiquidGlassCard>
+                          </div>
+                        );
+                      })}
                     </div>
                   ) : (
                     /* Filtered Category Coming Soon State */
