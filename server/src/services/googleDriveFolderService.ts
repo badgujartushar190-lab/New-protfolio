@@ -38,6 +38,8 @@ export const WEDDING_FOLDER_ID = '1DWpN2HnX155PFo2Zoxgrn1e_8yJ6HEXS';
 export const DELIVERY_FOLDER_ID = '1JLwr-LaUbEsccKIT1oPqkKf17nFSmxoW';
 export const COMMERCIAL_FOLDER_ID = '1Brfmpms9-o2eaWAk224acWya1TLu-DA4';
 export const INSTAGRAM_FOLDER_ID = '1Uhrhu-sHUBbmXd4fuUCkjgo7MY3Y26SZ';
+export const AI_VIDEO_FILE_ID = '1GGgxMJ0DLcq-wHRG8a-_Ow6Q10OnbxKz';
+export const AI_VIDEO_FOLDER_ID = process.env.AI_VIDEO_FOLDER_ID || '';
 
 interface CacheEntry {
   timestamp: number;
@@ -48,6 +50,7 @@ let cachedWeddingData: CacheEntry | null = null;
 let cachedDeliveryData: CacheEntry | null = null;
 let cachedCommercialData: CacheEntry | null = null;
 let cachedInstagramData: CacheEntry | null = null;
+let cachedAiData: CacheEntry | null = null;
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes cache
 
 function unescapeHex(str: string): string {
@@ -440,14 +443,120 @@ export async function getInstagramFolderVideos(forceRefresh = false): Promise<Dr
 }
 
 /**
+ * Fetch and parse AI Video Production videos
+ * Supports individual Google Drive file IDs and/or dedicated folder ID
+ */
+export async function getAiFolderVideos(forceRefresh = false): Promise<DriveVideoItem[]> {
+  const now = Date.now();
+  if (!forceRefresh && cachedAiData && now - cachedAiData.timestamp < CACHE_TTL_MS) {
+    return cachedAiData.videos;
+  }
+
+  const aiVideos: DriveVideoItem[] = [];
+
+  // 1. If AI_VIDEO_FOLDER_ID is provided, fetch dynamic videos from folder
+  if (AI_VIDEO_FOLDER_ID) {
+    try {
+      const folderVideos = await fetchFolderVideos({
+        folderId: AI_VIDEO_FOLDER_ID,
+        categoryName: 'AI Video Production',
+        defaultTools: ['Midjourney', 'Runway Gen-3', 'After Effects', 'Topaz AI'],
+        cleanTitle: (filename: string, idx: number) => {
+          let name = filename.replace(/\.(mp4|mov|mkv|m4v|webm)$/i, '').trim();
+          return `AI Generative Production — Cut 0${idx + 1}`;
+        },
+        getDescription: (title: string) => `Futuristic AI generative video production for ${title}.`
+      });
+      aiVideos.push(...folderVideos);
+    } catch (e) {
+      console.warn('Could not load AI video folder:', e);
+    }
+  }
+
+  // 2. Load dedicated file: 1GGgxMJ0DLcq-wHRG8a-_Ow6Q10OnbxKz
+  const defaultFileId = AI_VIDEO_FILE_ID;
+  if (!aiVideos.some(v => v.fileId === defaultFileId)) {
+    const thumbnailUrl = `https://drive.google.com/thumbnail?id=${defaultFileId}&sz=w1280`;
+    let width = 1080;
+    let height = 1920;
+    let aspectRatio: DriveVideoItem['aspectRatio'] = '9:16';
+    let orientation: DriveVideoItem['orientation'] = 'portrait';
+
+    try {
+      const thumbRes = await fetch(thumbnailUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+      if (thumbRes.ok) {
+        const thumbBuf = Buffer.from(await thumbRes.arrayBuffer());
+        const dims = getJpegDimensions(thumbBuf);
+        if (dims && dims.width > 0 && dims.height > 0) {
+          width = dims.width;
+          height = dims.height;
+          const ratio = width / height;
+          if (ratio < 0.7) {
+            aspectRatio = '9:16';
+            orientation = 'portrait';
+          } else if (ratio >= 0.7 && ratio < 0.9) {
+            aspectRatio = '4:5';
+            orientation = 'portrait';
+          } else if (ratio >= 0.9 && ratio <= 1.1) {
+            aspectRatio = '1:1';
+            orientation = 'square';
+          } else if (ratio > 2.0) {
+            aspectRatio = '2.39:1';
+            orientation = 'landscape';
+          } else {
+            aspectRatio = '16:9';
+            orientation = 'landscape';
+          }
+        }
+      }
+    } catch (e) {}
+
+    aiVideos.unshift({
+      id: `gdrive-${defaultFileId}`,
+      fileId: defaultFileId,
+      fileIds: [defaultFileId],
+      title: 'Neural Cinema — Generative AI Motion Sequence',
+      filename: '1_DSAH.mp4',
+      category: 'AI Video Production',
+      primaryCategory: 'AI Video Production',
+      description: 'Futuristic generative video production with neural visual effects, AI character animation, prompt-to-motion transitions, and synthetic visual design.',
+      thumbnail: thumbnailUrl,
+      videoUrl: `https://drive.google.com/file/d/${defaultFileId}/view`,
+      streamUrl: `/api/drive/stream/${defaultFileId}`,
+      duration: '0:45',
+      aspectRatio,
+      width,
+      height,
+      orientation,
+      tools: ['Midjourney', 'Runway Gen-3', 'After Effects', 'Topaz Video AI'],
+      tags: ['AI Video Production', 'Generative Motion', 'Runway Gen-3', '9:16 Reel', '4K UHD'],
+      fps: '60 FPS',
+      resolution: width >= 1080 ? '4K UHD' : '1080p HD',
+      sizeBytes: 196376743,
+      sizeMB: '187.28',
+      modifiedTime: Date.now(),
+      source: 'google-drive-folder' as const
+    });
+  }
+
+  cachedAiData = {
+    timestamp: now,
+    videos: aiVideos
+  };
+
+  return aiVideos;
+}
+
+/**
  * Get all connected Google Drive videos combined
  */
 export async function getAllDriveFolderVideos(forceRefresh = false): Promise<DriveVideoItem[]> {
-  const [wedding, delivery, commercial, instagram] = await Promise.all([
+  const [wedding, delivery, commercial, instagram, ai] = await Promise.all([
     getWeddingFolderVideos(forceRefresh),
     getDeliveryFolderVideos(forceRefresh),
     getCommercialFolderVideos(forceRefresh),
-    getInstagramFolderVideos(forceRefresh)
+    getInstagramFolderVideos(forceRefresh),
+    getAiFolderVideos(forceRefresh)
   ]);
-  return [...wedding, ...delivery, ...commercial, ...instagram];
+  return [...wedding, ...delivery, ...commercial, ...instagram, ...ai];
 }

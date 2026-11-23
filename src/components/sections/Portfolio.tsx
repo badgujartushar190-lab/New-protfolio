@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Play, Sparkles, Filter, Clock, Eye, Layers, RefreshCw, Film, 
-  ArrowRight, ArrowLeft, Heart, PartyPopper, Smartphone, Target, 
-  Mic, Bot, CheckCircle2, Sliders, Calendar, Upload 
+import {
+  Play, Sparkles, Filter, Clock, Eye, Layers, RefreshCw, Film,
+  ArrowRight, ArrowLeft, Heart, PartyPopper, Smartphone, Target,
+  Mic, Bot, CheckCircle2, Sliders, Calendar, Upload
 } from 'lucide-react';
 import { PORTFOLIO_PROJECTS, PORTFOLIO_CATEGORIES, CATEGORY_SHOWCASE_DATA, CategoryShowcase } from '../../data/portfolioData';
 import { Project } from '../../types';
@@ -96,7 +96,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
   return (
     <section id="portfolio" className="relative py-20 md:py-28 z-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 space-y-4">
           <div className="inline-flex items-center gap-2">
@@ -132,11 +132,10 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                   key={cat}
                   type="button"
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide whitespace-nowrap transition-all duration-200 cursor-pointer select-none min-h-[44px] flex items-center justify-center gap-2 ${
-                    isActive
+                  className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide whitespace-nowrap transition-all duration-200 cursor-pointer select-none min-h-[44px] flex items-center justify-center gap-2 ${isActive
                       ? 'bg-obsidian text-white shadow-pill scale-[1.02] border border-white/20'
                       : 'liquid-glass text-obsidian/75 hover:text-obsidian hover:bg-white shadow-liquid-sm'
-                  }`}
+                    }`}
                 >
                   {cat !== "All Projects" && (
                     <span className="opacity-90">{getCategoryIcon(cat)}</span>
@@ -158,7 +157,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
         {/* ========================================================================= */}
         {activeCategory === "All Projects" && (
           <div className="space-y-16">
-            
+
             {/* 6 Premium Category Overview Cards */}
             <div>
               <div className="flex items-center justify-between mb-6">
@@ -257,11 +256,12 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
             <div className="space-y-16">
               {CATEGORY_SHOWCASE_DATA.map((cat) => {
                 const catProjects = getCategoryProjects(cat.name);
-                const isDriveSynced = 
-                  cat.name === 'Wedding & Event Films' || 
+                const isDriveSynced =
+                  cat.name === 'Wedding & Event Films' ||
                   cat.name === 'Delivery & Celebration Videos' ||
                   cat.name === 'Commercial & Brand Ads (UGC)' ||
-                  cat.name === 'Instagram Reels & Shorts';
+                  cat.name === 'Instagram Reels & Shorts' ||
+                  cat.name === 'AI Video Production';
 
                 return (
                   <div key={cat.slug} id={`category-${cat.slug}`} className="space-y-6 pt-6">
@@ -300,11 +300,10 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
 
                     {/* If Category Has Projects: Render Live Video Cards */}
                     {catProjects.length > 0 ? (
-                      <div className={`grid ${
-                        isDriveSynced 
-                          ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6' 
+                      <div className={`grid ${isDriveSynced
+                          ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6'
                           : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8'
-                      }`}>
+                        }`}>
                         {catProjects.map((project) => {
                           const isPortrait = project.aspectRatio === '9:16' || project.aspectRatio === '4:5' || (project as any).orientation === 'portrait';
 
@@ -319,9 +318,8 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                                 hoverEffect
                                 className="p-3 sm:p-3.5 border border-white/95 h-full flex flex-col justify-between"
                               >
-                                <div className={`relative ${
-                                  isPortrait ? 'aspect-[9/16] max-h-[380px]' : 'aspect-video'
-                                } rounded-2xl overflow-hidden bg-obsidian mb-3 shadow-sm flex items-center justify-center`}>
+                                <div className={`relative ${isPortrait ? 'aspect-[9/16] max-h-[380px]' : 'aspect-video'
+                                  } rounded-2xl overflow-hidden bg-obsidian mb-3 shadow-sm flex items-center justify-center`}>
                                   <img
                                     src={project.thumbnail}
                                     alt={project.title}
@@ -422,11 +420,12 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                 deliverables: ['Master Cut', 'Color Grade', '4K UHD Delivery']
               };
               const catProjects = getCategoryProjects(activeCategory);
-              const isDriveSynced = 
-                activeCategory === 'Wedding & Event Films' || 
+              const isDriveSynced =
+                activeCategory === 'Wedding & Event Films' ||
                 activeCategory === 'Delivery & Celebration Videos' ||
                 activeCategory === 'Commercial & Brand Ads (UGC)' ||
-                activeCategory === 'Instagram Reels & Shorts';
+                activeCategory === 'Instagram Reels & Shorts' ||
+                activeCategory === 'AI Video Production';
 
               return (
                 <div className="space-y-8">
@@ -492,11 +491,10 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
 
                   {/* Projects Grid for this Category */}
                   {catProjects.length > 0 ? (
-                    <div className={`grid ${
-                      isDriveSynced
+                    <div className={`grid ${isDriveSynced
                         ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6'
                         : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8'
-                    }`}>
+                      }`}>
                       {catProjects.map((project) => {
                         const isPortrait = project.aspectRatio === '9:16' || project.aspectRatio === '4:5' || (project as any).orientation === 'portrait';
 
@@ -511,9 +509,8 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                               hoverEffect
                               className="p-3 sm:p-3.5 border border-white/95 h-full flex flex-col justify-between"
                             >
-                              <div className={`relative ${
-                                isPortrait ? 'aspect-[9/16] max-h-[380px]' : 'aspect-video'
-                              } rounded-2xl overflow-hidden bg-obsidian mb-3 shadow-sm flex items-center justify-center`}>
+                              <div className={`relative ${isPortrait ? 'aspect-[9/16] max-h-[380px]' : 'aspect-video'
+                                } rounded-2xl overflow-hidden bg-obsidian mb-3 shadow-sm flex items-center justify-center`}>
                                 <img
                                   src={project.thumbnail}
                                   alt={project.title}

@@ -6,7 +6,8 @@ import {
   getWeddingFolderVideos, 
   getDeliveryFolderVideos,
   getCommercialFolderVideos,
-  getInstagramFolderVideos
+  getInstagramFolderVideos,
+  getAiFolderVideos
 } from '../services/googleDriveFolderService';
 
 // Helper to generate URL-safe slugs
@@ -94,6 +95,7 @@ export async function getPortfolio(req: Request, res: Response) {
     const isDeliveryCat = catLower === 'delivery & celebration videos' || catLower === 'delivery-celebration-videos';
     const isCommercialCat = catLower === 'commercial & brand ads (ugc)' || catLower === 'commercial-brand-ads-ugc' || catLower.includes('commercial');
     const isInstagramCat = catLower === 'instagram reels & shorts' || catLower === 'instagram-reels-shorts' || catLower.includes('instagram') || catLower.includes('shorts');
+    const isAiCat = catLower === 'ai video production' || catLower === 'ai-video-production' || (catLower.includes('ai') && catLower.includes('video'));
     const isAllCat = !category || category === 'All Projects' || category === 'All';
 
     let allCombinedProjects: any[] = [...formattedProjects];
@@ -126,20 +128,29 @@ export async function getPortfolio(req: Request, res: Response) {
       } catch (err) {
         console.warn('Could not fetch instagram drive videos for portfolio:', err);
       }
+    } else if (isAiCat) {
+      try {
+        const driveAiVideos = await getAiFolderVideos();
+        allCombinedProjects = [...allCombinedProjects, ...driveAiVideos];
+      } catch (err) {
+        console.warn('Could not fetch ai drive videos for portfolio:', err);
+      }
     } else if (isAllCat) {
       try {
-        const [driveWeddingVideos, driveDeliveryVideos, driveCommercialVideos, driveInstagramVideos] = await Promise.all([
+        const [driveWeddingVideos, driveDeliveryVideos, driveCommercialVideos, driveInstagramVideos, driveAiVideos] = await Promise.all([
           getWeddingFolderVideos(),
           getDeliveryFolderVideos(),
           getCommercialFolderVideos(),
-          getInstagramFolderVideos()
+          getInstagramFolderVideos(),
+          getAiFolderVideos()
         ]);
         allCombinedProjects = [
           ...allCombinedProjects, 
           ...driveWeddingVideos, 
           ...driveDeliveryVideos, 
           ...driveCommercialVideos,
-          ...driveInstagramVideos
+          ...driveInstagramVideos,
+          ...driveAiVideos
         ];
       } catch (err) {
         console.warn('Could not fetch drive videos for all portfolio:', err);

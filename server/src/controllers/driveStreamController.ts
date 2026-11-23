@@ -4,6 +4,7 @@ import {
   getDeliveryFolderVideos,
   getCommercialFolderVideos,
   getInstagramFolderVideos,
+  getAiFolderVideos,
   WEDDING_FOLDER_ID,
   DELIVERY_FOLDER_ID,
   COMMERCIAL_FOLDER_ID,
@@ -109,6 +110,31 @@ export async function getInstagramVideosHandler(req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Failed to fetch Instagram reels videos from Google Drive folder',
+      error: error.message
+    });
+  }
+}
+
+/**
+ * GET /api/drive/ai-videos
+ * Returns the list of video files from Google Drive for AI Video Production
+ */
+export async function getAiVideosHandler(req: Request, res: Response) {
+  try {
+    const forceRefresh = req.query.refresh === 'true';
+    const videos = await getAiFolderVideos(forceRefresh);
+
+    return res.json({
+      success: true,
+      count: videos.length,
+      category: 'AI Video Production',
+      data: videos
+    });
+  } catch (error: any) {
+    console.error('getAiVideosHandler error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch AI videos from Google Drive',
       error: error.message
     });
   }
