@@ -3,6 +3,7 @@ import {
   getWeddingVideosHandler, 
   getDeliveryVideosHandler,
   getCommercialVideosHandler,
+  getInstagramVideosHandler,
   streamVideoHandler 
 } from '../controllers/driveStreamController';
 
@@ -16,6 +17,9 @@ router.get('/delivery-videos', getDeliveryVideosHandler);
 
 // GET /api/drive/commercial-videos - List all videos from connected Commercial & Brand Ads Google Drive folder
 router.get('/commercial-videos', getCommercialVideosHandler);
+
+// GET /api/drive/instagram-videos - List all videos from connected Instagram Reels Google Drive folder
+router.get('/instagram-videos', getInstagramVideosHandler);
 
 // GET /api/drive/stream/:fileId - Direct HTTP range video streaming proxy
 router.get('/stream/:fileId', streamVideoHandler);

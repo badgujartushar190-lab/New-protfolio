@@ -4,6 +4,7 @@
  * 1. Wedding & Event Films: 1DWpN2HnX155PFo2Zoxgrn1e_8yJ6HEXS
  * 2. Delivery & Celebration Videos: 1JLwr-LaUbEsccKIT1oPqkKf17nFSmxoW
  * 3. Commercial & Brand Ads (UGC): 1Brfmpms9-o2eaWAk224acWya1TLu-DA4
+ * 4. Instagram Reels & Shorts: 1Uhrhu-sHUBbmXd4fuUCkjgo7MY3Y26SZ
  */
 
 export interface DriveVideoItem {
@@ -19,7 +20,7 @@ export interface DriveVideoItem {
   fileId: string;
   fileIds: string[];
   duration: string;
-  aspectRatio: '9:16' | '16:9' | '1:1' | '4:5' | '2.39:1';
+  aspectRatio: '9:16' | '16:9' | '1:1' | '4:5' | '2.39:1' | string;
   width: number;
   height: number;
   orientation: 'portrait' | 'landscape' | 'square';
@@ -36,6 +37,7 @@ export interface DriveVideoItem {
 export const WEDDING_FOLDER_ID = '1DWpN2HnX155PFo2Zoxgrn1e_8yJ6HEXS';
 export const DELIVERY_FOLDER_ID = '1JLwr-LaUbEsccKIT1oPqkKf17nFSmxoW';
 export const COMMERCIAL_FOLDER_ID = '1Brfmpms9-o2eaWAk224acWya1TLu-DA4';
+export const INSTAGRAM_FOLDER_ID = '1Uhrhu-sHUBbmXd4fuUCkjgo7MY3Y26SZ';
 
 interface CacheEntry {
   timestamp: number;
@@ -45,6 +47,7 @@ interface CacheEntry {
 let cachedWeddingData: CacheEntry | null = null;
 let cachedDeliveryData: CacheEntry | null = null;
 let cachedCommercialData: CacheEntry | null = null;
+let cachedInstagramData: CacheEntry | null = null;
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes cache
 
 function unescapeHex(str: string): string {
@@ -181,6 +184,42 @@ const COMMERCIAL_CONFIG: FolderConfig = {
     `High-converting UGC & brand ad for ${title}. Engineered with retention hooks, velocity pacing, sound design, and persuasive call-to-action.`
 };
 
+const INSTAGRAM_CONFIG: FolderConfig = {
+  folderId: INSTAGRAM_FOLDER_ID,
+  categoryName: 'Instagram Reels & Shorts',
+  defaultTools: ['After Effects', 'Premiere Pro', 'CapCut Pro'],
+  cleanTitle: (filename: string, index: number, orientation: 'portrait' | 'landscape' | 'square') => {
+    const rawClean = filename
+      .replace(/\\/g, '')
+      .replace(/\.(mp4|mov|mkv|m4v|avi|webm)$/i, '')
+      .trim();
+    const lower = rawClean.toLowerCase();
+
+    if (lower.startsWith('aqnv') || index === 0) {
+      return 'Viral Aesthetic Reel — Kinetic Flow & Match Cuts';
+    }
+    if (lower.includes('travel')) {
+      if (orientation === 'landscape') {
+        return 'Cinematic Travel Odyssey — Widescreen Master (2:1)';
+      }
+      if (index === 1) {
+        return 'Cinematic Travel Reel — Wanderlust Cut 01';
+      }
+      return 'Cinematic Travel Reel — Flow & Atmosphere Cut 02';
+    }
+    if (lower.includes('lv_') || index === 4) {
+      return 'High-Energy Lifestyle Reel — Motion SFX Master';
+    }
+
+    return rawClean
+      .split(/[\s_-]+/)
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  },
+  getDescription: (title: string) =>
+    `High-retention vertical short for ${title}. Engineered with instant 3-second hook rate, velocity curves, and sound design.`
+};
+
 /**
  * Core engine to fetch and parse any public Google Drive folder
  */
@@ -230,8 +269,8 @@ async function fetchFolderVideos(config: FolderConfig): Promise<DriveVideoItem[]
         const thumbnailUrl = `https://drive.google.com/thumbnail?id=${id}&sz=w1280`;
 
         // Default dimensions
-        let width = 1080;
-        let height = 1920;
+        let width = 720;
+        let height = 1280;
         let aspectRatio: DriveVideoItem['aspectRatio'] = '9:16';
         let orientation: DriveVideoItem['orientation'] = 'portrait';
 
@@ -260,6 +299,9 @@ async function fetchFolderVideos(config: FolderConfig): Promise<DriveVideoItem[]
               } else if (ratio > 2.0) {
                 aspectRatio = '2.39:1';
                 orientation = 'landscape';
+              } else if (ratio >= 1.9 && ratio <= 2.0) {
+                aspectRatio = '2:1';
+                orientation = 'landscape';
               } else {
                 aspectRatio = '16:9';
                 orientation = 'landscape';
@@ -276,7 +318,8 @@ async function fetchFolderVideos(config: FolderConfig): Promise<DriveVideoItem[]
         const tagMap: Record<string, string> = {
           'Wedding & Event Films': 'Wedding Film',
           'Delivery & Celebration Videos': 'Celebration Reel',
-          'Commercial & Brand Ads (UGC)': 'UGC Ad Creative'
+          'Commercial & Brand Ads (UGC)': 'UGC Ad Creative',
+          'Instagram Reels & Shorts': 'Viral Short'
         };
 
         return {
@@ -291,7 +334,7 @@ async function fetchFolderVideos(config: FolderConfig): Promise<DriveVideoItem[]
           thumbnail: thumbnailUrl,
           videoUrl: `https://drive.google.com/file/d/${id}/view`,
           streamUrl: `/api/drive/stream/${id}`,
-          duration: orientation === 'portrait' ? '0:45' : '1:15',
+          duration: orientation === 'portrait' ? '0:30' : '1:00',
           aspectRatio,
           width,
           height,
@@ -378,13 +421,33 @@ export async function getCommercialFolderVideos(forceRefresh = false): Promise<D
 }
 
 /**
+ * Fetch and parse Instagram Reels & Shorts Videos
+ */
+export async function getInstagramFolderVideos(forceRefresh = false): Promise<DriveVideoItem[]> {
+  const now = Date.now();
+  if (!forceRefresh && cachedInstagramData && now - cachedInstagramData.timestamp < CACHE_TTL_MS) {
+    return cachedInstagramData.videos;
+  }
+
+  const videos = await fetchFolderVideos(INSTAGRAM_CONFIG);
+  if (videos.length > 0 || !cachedInstagramData) {
+    cachedInstagramData = {
+      timestamp: now,
+      videos
+    };
+  }
+  return cachedInstagramData ? cachedInstagramData.videos : [];
+}
+
+/**
  * Get all connected Google Drive videos combined
  */
 export async function getAllDriveFolderVideos(forceRefresh = false): Promise<DriveVideoItem[]> {
-  const [wedding, delivery, commercial] = await Promise.all([
+  const [wedding, delivery, commercial, instagram] = await Promise.all([
     getWeddingFolderVideos(forceRefresh),
     getDeliveryFolderVideos(forceRefresh),
-    getCommercialFolderVideos(forceRefresh)
+    getCommercialFolderVideos(forceRefresh),
+    getInstagramFolderVideos(forceRefresh)
   ]);
-  return [...wedding, ...delivery, ...commercial];
+  return [...wedding, ...delivery, ...commercial, ...instagram];
 }

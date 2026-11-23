@@ -3,9 +3,11 @@ import {
   getWeddingFolderVideos, 
   getDeliveryFolderVideos,
   getCommercialFolderVideos,
+  getInstagramFolderVideos,
   WEDDING_FOLDER_ID,
   DELIVERY_FOLDER_ID,
-  COMMERCIAL_FOLDER_ID
+  COMMERCIAL_FOLDER_ID,
+  INSTAGRAM_FOLDER_ID
 } from '../services/googleDriveFolderService';
 
 /**
@@ -81,6 +83,32 @@ export async function getCommercialVideosHandler(req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Failed to fetch commercial ads videos from Google Drive folder',
+      error: error.message
+    });
+  }
+}
+
+/**
+ * GET /api/drive/instagram-videos
+ * Returns the list of video files from the Google Drive Instagram Reels & Shorts folder
+ */
+export async function getInstagramVideosHandler(req: Request, res: Response) {
+  try {
+    const forceRefresh = req.query.refresh === 'true';
+    const videos = await getInstagramFolderVideos(forceRefresh);
+
+    return res.json({
+      success: true,
+      count: videos.length,
+      category: 'Instagram Reels & Shorts',
+      folderId: INSTAGRAM_FOLDER_ID,
+      data: videos
+    });
+  } catch (error: any) {
+    console.error('getInstagramVideosHandler error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch Instagram reels videos from Google Drive folder',
       error: error.message
     });
   }

@@ -4,7 +4,8 @@ import { categorySchema } from '../validation/schemas';
 import { 
   getWeddingFolderVideos, 
   getDeliveryFolderVideos,
-  getCommercialFolderVideos
+  getCommercialFolderVideos,
+  getInstagramFolderVideos
 } from '../services/googleDriveFolderService';
 
 function slugify(text: string): string {
@@ -33,15 +34,18 @@ export async function getCategories(req: Request, res: Response) {
     let weddingDriveCount = 0;
     let deliveryDriveCount = 0;
     let commercialDriveCount = 0;
+    let instagramDriveCount = 0;
     try {
-      const [weddingVids, deliveryVids, commercialVids] = await Promise.all([
+      const [weddingVids, deliveryVids, commercialVids, instagramVids] = await Promise.all([
         getWeddingFolderVideos(),
         getDeliveryFolderVideos(),
-        getCommercialFolderVideos()
+        getCommercialFolderVideos(),
+        getInstagramFolderVideos()
       ]);
       weddingDriveCount = weddingVids.length;
       deliveryDriveCount = deliveryVids.length;
       commercialDriveCount = commercialVids.length;
+      instagramDriveCount = instagramVids.length;
     } catch (e) {}
 
     const formatted = categories.map(c => {
@@ -49,6 +53,7 @@ export async function getCategories(req: Request, res: Response) {
       if (c.name === 'Wedding & Event Films') extraCount = weddingDriveCount;
       if (c.name === 'Delivery & Celebration Videos') extraCount = deliveryDriveCount;
       if (c.name === 'Commercial & Brand Ads (UGC)') extraCount = commercialDriveCount;
+      if (c.name === 'Instagram Reels & Shorts') extraCount = instagramDriveCount;
 
       return {
         id: c.id,

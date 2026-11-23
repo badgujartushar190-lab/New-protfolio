@@ -260,7 +260,8 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                 const isDriveSynced = 
                   cat.name === 'Wedding & Event Films' || 
                   cat.name === 'Delivery & Celebration Videos' ||
-                  cat.name === 'Commercial & Brand Ads (UGC)';
+                  cat.name === 'Commercial & Brand Ads (UGC)' ||
+                  cat.name === 'Instagram Reels & Shorts';
 
                 return (
                   <div key={cat.slug} id={`category-${cat.slug}`} className="space-y-6 pt-6">
@@ -424,7 +425,8 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
               const isDriveSynced = 
                 activeCategory === 'Wedding & Event Films' || 
                 activeCategory === 'Delivery & Celebration Videos' ||
-                activeCategory === 'Commercial & Brand Ads (UGC)';
+                activeCategory === 'Commercial & Brand Ads (UGC)' ||
+                activeCategory === 'Instagram Reels & Shorts';
 
               return (
                 <div className="space-y-8">
