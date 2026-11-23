@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { prisma } from '../config/db';
 import { projectSchema } from '../validation/schemas';
 import { extractGoogleDriveId, getGoogleDriveThumbnailUrl } from '../utils/googleDrive';
-import { getWeddingFolderVideos } from '../services/googleDriveFolderService';
+import { getWeddingFolderVideos, getDeliveryFolderVideos } from '../services/googleDriveFolderService';
 
 // Helper to generate URL-safe slugs
 function slugify(text: string): string {
@@ -83,21 +83,37 @@ export async function getPortfolio(req: Request, res: Response) {
       createdAt: p.created_at
     }));
 
-    // Check if category request includes Wedding & Event Films
-    const isWeddingCat = category && (
-      String(category).toLowerCase() === 'wedding & event films' ||
-      String(category).toLowerCase() === 'wedding-event-films'
-    );
+    // Check category requests for connected Google Drive folders
+    const catLower = category ? String(category).toLowerCase().trim() : '';
+    const isWeddingCat = catLower === 'wedding & event films' || catLower === 'wedding-event-films';
+    const isDeliveryCat = catLower === 'delivery & celebration videos' || catLower === 'delivery-celebration-videos';
     const isAllCat = !category || category === 'All Projects' || category === 'All';
 
     let allCombinedProjects: any[] = [...formattedProjects];
 
-    if (isWeddingCat || isAllCat) {
+    if (isWeddingCat) {
       try {
         const driveWeddingVideos = await getWeddingFolderVideos();
         allCombinedProjects = [...allCombinedProjects, ...driveWeddingVideos];
       } catch (err) {
         console.warn('Could not fetch wedding drive videos for portfolio:', err);
+      }
+    } else if (isDeliveryCat) {
+      try {
+        const driveDeliveryVideos = await getDeliveryFolderVideos();
+        allCombinedProjects = [...allCombinedProjects, ...driveDeliveryVideos];
+      } catch (err) {
+        console.warn('Could not fetch delivery drive videos for portfolio:', err);
+      }
+    } else if (isAllCat) {
+      try {
+        const [driveWeddingVideos, driveDeliveryVideos] = await Promise.all([
+          getWeddingFolderVideos(),
+          getDeliveryFolderVideos()
+        ]);
+        allCombinedProjects = [...allCombinedProjects, ...driveWeddingVideos, ...driveDeliveryVideos];
+      } catch (err) {
+        console.warn('Could not fetch drive videos for all portfolio:', err);
       }
     }
 

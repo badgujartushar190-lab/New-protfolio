@@ -257,7 +257,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
             <div className="space-y-16">
               {CATEGORY_SHOWCASE_DATA.map((cat) => {
                 const catProjects = getCategoryProjects(cat.name);
-                const isWedding = cat.name === 'Wedding & Event Films';
+                const isDriveSynced = cat.name === 'Wedding & Event Films' || cat.name === 'Delivery & Celebration Videos';
 
                 return (
                   <div key={cat.slug} id={`category-${cat.slug}`} className="space-y-6 pt-6">
@@ -275,7 +275,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                             <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-royalViolet/10 text-royalViolet">
                               {cat.badge}
                             </span>
-                            {isWedding && (
+                            {isDriveSynced && (
                               <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
                                 Google Drive Synced
                               </span>
@@ -297,7 +297,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                     {/* If Category Has Projects: Render Live Video Cards */}
                     {catProjects.length > 0 ? (
                       <div className={`grid ${
-                        isWedding 
+                        isDriveSynced 
                           ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6' 
                           : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8'
                       }`}>
@@ -308,7 +308,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                             <div
                               key={project.id}
                               onClick={() => onOpenProject(project)}
-                              className="group cursor-pointer"
+                              className={`group cursor-pointer ${isPortrait ? '' : 'sm:col-span-2'}`}
                             >
                               <LiquidGlassCard
                                 variant="elevated"
@@ -332,7 +332,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                                   </div>
                                   <div className="absolute top-2.5 left-2.5">
                                     <span className="px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-white/90 text-obsidian shadow-sm backdrop-blur-md">
-                                      {isPortrait ? '9:16 Reel' : '16:9'}
+                                      {project.aspectRatio === '4:5' ? '4:5 Reel' : isPortrait ? '9:16 Reel' : project.aspectRatio === '1:1' ? '1:1 Square' : '16:9'}
                                     </span>
                                   </div>
                                   {project.duration && (
@@ -418,7 +418,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                 deliverables: ['Master Cut', 'Color Grade', '4K UHD Delivery']
               };
               const catProjects = getCategoryProjects(activeCategory);
-              const isWedding = activeCategory === 'Wedding & Event Films';
+              const isDriveSynced = activeCategory === 'Wedding & Event Films' || activeCategory === 'Delivery & Celebration Videos';
 
               return (
                 <div className="space-y-8">
@@ -439,7 +439,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                           <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-royalViolet/10 text-royalViolet">
                             {currentCat.badge}
                           </span>
-                          {isWedding && (
+                          {isDriveSynced && (
                             <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
                               Google Drive Synced
                             </span>
@@ -485,7 +485,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                   {/* Projects Grid for this Category */}
                   {catProjects.length > 0 ? (
                     <div className={`grid ${
-                      isWedding
+                      isDriveSynced
                         ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6'
                         : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8'
                     }`}>
@@ -496,7 +496,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                           <div
                             key={project.id}
                             onClick={() => onOpenProject(project)}
-                            className="group cursor-pointer"
+                            className={`group cursor-pointer ${isPortrait ? '' : 'sm:col-span-2'}`}
                           >
                             <LiquidGlassCard
                               variant="elevated"
@@ -520,7 +520,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
                                 </div>
                                 <div className="absolute top-2.5 left-2.5">
                                   <span className="px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-white/90 text-obsidian shadow-sm backdrop-blur-md">
-                                    {isPortrait ? '9:16 Reel' : '16:9'}
+                                    {project.aspectRatio === '4:5' ? '4:5 Reel' : isPortrait ? '9:16 Reel' : project.aspectRatio === '1:1' ? '1:1 Square' : '16:9'}
                                   </span>
                                 </div>
                                 {project.duration && (

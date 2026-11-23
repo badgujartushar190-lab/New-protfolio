@@ -1,6 +1,8 @@
 /**
- * Google Drive Wedding & Event Video Folder Integration Service
- * Folder: https://drive.google.com/drive/folders/1DWpN2HnX155PFo2Zoxgrn1e_8yJ6HEXS
+ * Google Drive Video Folder Integration Service
+ * Manages dynamic synchronization with Google Drive folders:
+ * 1. Wedding & Event Films: 1DWpN2HnX155PFo2Zoxgrn1e_8yJ6HEXS
+ * 2. Delivery & Celebration Videos: 1JLwr-LaUbEsccKIT1oPqkKf17nFSmxoW
  */
 
 export interface DriveVideoItem {
@@ -31,40 +33,21 @@ export interface DriveVideoItem {
 }
 
 export const WEDDING_FOLDER_ID = '1DWpN2HnX155PFo2Zoxgrn1e_8yJ6HEXS';
+export const DELIVERY_FOLDER_ID = '1JLwr-LaUbEsccKIT1oPqkKf17nFSmxoW';
 
 interface CacheEntry {
   timestamp: number;
   videos: DriveVideoItem[];
 }
 
-let cachedData: CacheEntry | null = null;
+let cachedWeddingData: CacheEntry | null = null;
+let cachedDeliveryData: CacheEntry | null = null;
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes cache
 
 function unescapeHex(str: string): string {
   return str.replace(/\\x([0-9A-Fa-f]{2})/g, (_, hex) => {
     return String.fromCharCode(parseInt(hex, 16));
   });
-}
-
-function cleanVideoTitle(filename: string, index: number): string {
-  let name = filename.replace(/\.(mp4|mov|mkv|m4v|avi|webm)$/i, '').trim();
-
-  // Custom polish for Tushar's real wedding & event cuts
-  if (name.toLowerCase() === 'event shoot') {
-    return `Event Shoot Reel — Master Cut 0${index + 1}`;
-  }
-  if (name.toLowerCase().includes('sai and tushar') || name.toLowerCase().includes('tushar and sai')) {
-    return `Sai & Tushar Wedding Film — Part 0${index + 1}`;
-  }
-  if (name.toLowerCase().includes('small beginning')) {
-    return 'The Grand Beginning — Cinematic Teaser';
-  }
-
-  // Capitalize title
-  return name
-    .split(/[\s_-]+/)
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
 }
 
 function getJpegDimensions(buffer: Buffer): { width: number; height: number } | null {
@@ -88,16 +71,79 @@ function getJpegDimensions(buffer: Buffer): { width: number; height: number } | 
   return null;
 }
 
-/**
- * Fetch and parse all videos from the public Google Drive folder
- */
-export async function getWeddingFolderVideos(forceRefresh = false): Promise<DriveVideoItem[]> {
-  const now = Date.now();
-  if (!forceRefresh && cachedData && now - cachedData.timestamp < CACHE_TTL_MS) {
-    return cachedData.videos;
-  }
+interface FolderConfig {
+  folderId: string;
+  categoryName: string;
+  defaultTools: string[];
+  cleanTitle: (filename: string, index: number, orientation: 'portrait' | 'landscape' | 'square') => string;
+  getDescription: (title: string) => string;
+}
 
-  const folderUrl = `https://drive.google.com/drive/folders/${WEDDING_FOLDER_ID}`;
+const WEDDING_CONFIG: FolderConfig = {
+  folderId: WEDDING_FOLDER_ID,
+  categoryName: 'Wedding & Event Films',
+  defaultTools: ['DaVinci Resolve', 'Premiere Pro', 'Sony FX3'],
+  cleanTitle: (filename: string, index: number) => {
+    const name = filename.replace(/\.(mp4|mov|mkv|m4v|avi|webm)$/i, '').trim();
+    if (name.toLowerCase() === 'event shoot') {
+      return `Event Shoot Reel — Master Cut 0${index + 1}`;
+    }
+    if (name.toLowerCase().includes('sai and tushar') || name.toLowerCase().includes('tushar and sai')) {
+      return `Sai & Tushar Wedding Film — Part 0${index + 1}`;
+    }
+    if (name.toLowerCase().includes('small beginning')) {
+      return 'The Grand Beginning — Cinematic Teaser';
+    }
+    return name
+      .split(/[\s_-]+/)
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  },
+  getDescription: (title: string) => 
+    `Emotional narrative cinema and celebratory highlights for ${title}. Graded and timed with surgical pacing.`
+};
+
+const DELIVERY_CONFIG: FolderConfig = {
+  folderId: DELIVERY_FOLDER_ID,
+  categoryName: 'Delivery & Celebration Videos',
+  defaultTools: ['Premiere Pro', 'After Effects', 'Sony A7S III'],
+  cleanTitle: (filename: string, index: number, orientation: 'portrait' | 'landscape' | 'square') => {
+    const rawClean = filename
+      .replace(/\\/g, '')
+      .replace(/\.(mp4|mov|mkv|m4v|avi|webm)$/i, '')
+      .trim();
+    const lower = rawClean.toLowerCase();
+
+    if (lower === 'baby') {
+      return 'Newborn & Baby Celebration Film';
+    }
+    if (lower === 'birthday') {
+      return 'Milestone Birthday Celebration Reel';
+    }
+    if (lower.includes('couple wish')) {
+      return 'Anniversary & Couple Wishes Celebration';
+    }
+    if (lower === 'car') {
+      if (orientation === 'landscape') {
+        return 'Automobile Delivery Showcase (Cinematic Wide)';
+      }
+      return `Luxury Vehicle Delivery — Cinematic Cut 0${index + 1}`;
+    }
+
+    return rawClean
+      .split(/[\s_-]+/)
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  },
+  getDescription: (title: string) =>
+    `Milestone delivery and heartfelt celebration cut for ${title}. Dynamic pacing, seamless cuts, and vivid color styling.`
+};
+
+/**
+ * Core engine to fetch and parse any public Google Drive folder
+ */
+async function fetchFolderVideos(config: FolderConfig): Promise<DriveVideoItem[]> {
+  const folderUrl = `https://drive.google.com/drive/folders/${config.folderId}`;
 
   try {
     const res = await fetch(folderUrl, {
@@ -115,8 +161,8 @@ export async function getWeddingFolderVideos(forceRefresh = false): Promise<Driv
     const match = html.match(/window\['_DRIVE_ivd'\]\s*=\s*'([^']+)'/);
 
     if (!match || !match[1]) {
-      console.warn('Could not locate _DRIVE_ivd in Google Drive folder HTML.');
-      return cachedData ? cachedData.videos : [];
+      console.warn(`Could not locate _DRIVE_ivd in Google Drive folder HTML for ${config.categoryName}`);
+      return [];
     }
 
     const unescaped = unescapeHex(match[1]);
@@ -129,25 +175,25 @@ export async function getWeddingFolderVideos(forceRefresh = false): Promise<Driv
       return mime.startsWith('video/') || /\.(mp4|mov|mkv|m4v|webm)$/i.test(name);
     });
 
-    // Process and detect aspect ratios
+    // Process each video entry and detect aspect ratios
     const processedVideos: DriveVideoItem[] = await Promise.all(
       videoEntries.map(async (f: any, idx: number) => {
         const id = f[0];
-        const filename = f[2] || `wedding_video_${idx + 1}.mp4`;
+        const rawFilename = f[2] || `video_${idx + 1}.mp4`;
+        const filename = rawFilename.replace(/\\/g, '');
         const sizeBytes = Number(f[13]) || 0;
         const modifiedTime = Number(f[10]) || Date.now();
         const sizeMB = (sizeBytes / (1024 * 1024)).toFixed(2);
-        const title = cleanVideoTitle(filename, idx);
 
         const thumbnailUrl = `https://drive.google.com/thumbnail?id=${id}&sz=w1280`;
 
-        // Default aspect ratio for vertical reels
+        // Default dimensions
         let width = 720;
         let height = 1280;
         let aspectRatio: DriveVideoItem['aspectRatio'] = '9:16';
         let orientation: DriveVideoItem['orientation'] = 'portrait';
 
-        // Probe JPEG thumbnail header for true dimensions
+        // Probe JPEG thumbnail header for true pixel dimensions
         try {
           const thumbRes = await fetch(thumbnailUrl, {
             headers: { 'User-Agent': 'Mozilla/5.0' }
@@ -182,25 +228,32 @@ export async function getWeddingFolderVideos(forceRefresh = false): Promise<Driv
           // Keep defaults
         }
 
+        const title = config.cleanTitle(filename, idx, orientation);
+        const description = config.getDescription(title);
+
         return {
           id: `gdrive-${id}`,
           fileId: id,
           fileIds: [id],
           title,
           filename,
-          category: 'Wedding & Event Films',
-          primaryCategory: 'Wedding & Event Films',
-          description: `Emotional narrative cinema and celebratory highlights for ${title}. Graded and timed with surgical pacing.`,
+          category: config.categoryName,
+          primaryCategory: config.categoryName,
+          description,
           thumbnail: thumbnailUrl,
           videoUrl: `https://drive.google.com/file/d/${id}/view`,
           streamUrl: `/api/drive/stream/${id}`,
-          duration: '0:45',
+          duration: orientation === 'portrait' ? '0:35' : '1:15',
           aspectRatio,
           width,
           height,
           orientation,
-          tools: ['DaVinci Resolve', 'Premiere Pro', 'Sony FX3'],
-          tags: ['Wedding Film', 'Event Shoot', '4K 60FPS', orientation === 'portrait' ? '9:16 Reel' : '16:9 Master'],
+          tools: config.defaultTools,
+          tags: [
+            config.categoryName === 'Wedding & Event Films' ? 'Wedding Film' : 'Celebration Reel',
+            orientation === 'portrait' ? '9:16 Reel' : '16:9 Master',
+            width >= 1080 ? '4K 60FPS' : '1080p HD'
+          ],
           fps: '60 FPS',
           resolution: width >= 1080 ? '4K UHD' : '1080p HD',
           sizeBytes,
@@ -211,15 +264,59 @@ export async function getWeddingFolderVideos(forceRefresh = false): Promise<Driv
       })
     );
 
-    cachedData = {
-      timestamp: now,
-      videos: processedVideos
-    };
-
-    console.log(`🎬 Google Drive: Loaded ${processedVideos.length} Wedding & Event videos from folder ${WEDDING_FOLDER_ID}`);
+    console.log(`🎬 Google Drive: Loaded ${processedVideos.length} videos from folder ${config.folderId} (${config.categoryName})`);
     return processedVideos;
   } catch (err: any) {
-    console.error('Error in getWeddingFolderVideos:', err.message);
-    return cachedData ? cachedData.videos : [];
+    console.error(`Error in fetchFolderVideos for ${config.categoryName}:`, err.message);
+    return [];
   }
+}
+
+/**
+ * Fetch and parse Wedding & Event Films videos
+ */
+export async function getWeddingFolderVideos(forceRefresh = false): Promise<DriveVideoItem[]> {
+  const now = Date.now();
+  if (!forceRefresh && cachedWeddingData && now - cachedWeddingData.timestamp < CACHE_TTL_MS) {
+    return cachedWeddingData.videos;
+  }
+
+  const videos = await fetchFolderVideos(WEDDING_CONFIG);
+  if (videos.length > 0 || !cachedWeddingData) {
+    cachedWeddingData = {
+      timestamp: now,
+      videos
+    };
+  }
+  return cachedWeddingData ? cachedWeddingData.videos : [];
+}
+
+/**
+ * Fetch and parse Delivery & Celebration Videos
+ */
+export async function getDeliveryFolderVideos(forceRefresh = false): Promise<DriveVideoItem[]> {
+  const now = Date.now();
+  if (!forceRefresh && cachedDeliveryData && now - cachedDeliveryData.timestamp < CACHE_TTL_MS) {
+    return cachedDeliveryData.videos;
+  }
+
+  const videos = await fetchFolderVideos(DELIVERY_CONFIG);
+  if (videos.length > 0 || !cachedDeliveryData) {
+    cachedDeliveryData = {
+      timestamp: now,
+      videos
+    };
+  }
+  return cachedDeliveryData ? cachedDeliveryData.videos : [];
+}
+
+/**
+ * Get all connected Google Drive videos combined
+ */
+export async function getAllDriveFolderVideos(forceRefresh = false): Promise<DriveVideoItem[]> {
+  const [wedding, delivery] = await Promise.all([
+    getWeddingFolderVideos(forceRefresh),
+    getDeliveryFolderVideos(forceRefresh)
+  ]);
+  return [...wedding, ...delivery];
 }

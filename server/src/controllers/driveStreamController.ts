@@ -1,5 +1,10 @@
 import { Request, Response } from 'express';
-import { getWeddingFolderVideos } from '../services/googleDriveFolderService';
+import { 
+  getWeddingFolderVideos, 
+  getDeliveryFolderVideos,
+  WEDDING_FOLDER_ID,
+  DELIVERY_FOLDER_ID
+} from '../services/googleDriveFolderService';
 
 /**
  * GET /api/drive/wedding-videos
@@ -14,7 +19,7 @@ export async function getWeddingVideosHandler(req: Request, res: Response) {
       success: true,
       count: videos.length,
       category: 'Wedding & Event Films',
-      folderId: '1DWpN2HnX155PFo2Zoxgrn1e_8yJ6HEXS',
+      folderId: WEDDING_FOLDER_ID,
       data: videos
     });
   } catch (error: any) {
@@ -22,6 +27,32 @@ export async function getWeddingVideosHandler(req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Failed to fetch wedding videos from Google Drive folder',
+      error: error.message
+    });
+  }
+}
+
+/**
+ * GET /api/drive/delivery-videos
+ * Returns the list of video files from the Google Drive Delivery & Celebration folder
+ */
+export async function getDeliveryVideosHandler(req: Request, res: Response) {
+  try {
+    const forceRefresh = req.query.refresh === 'true';
+    const videos = await getDeliveryFolderVideos(forceRefresh);
+
+    return res.json({
+      success: true,
+      count: videos.length,
+      category: 'Delivery & Celebration Videos',
+      folderId: DELIVERY_FOLDER_ID,
+      data: videos
+    });
+  } catch (error: any) {
+    console.error('getDeliveryVideosHandler error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch delivery videos from Google Drive folder',
       error: error.message
     });
   }
