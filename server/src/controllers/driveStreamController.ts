@@ -2,8 +2,10 @@ import { Request, Response } from 'express';
 import { 
   getWeddingFolderVideos, 
   getDeliveryFolderVideos,
+  getCommercialFolderVideos,
   WEDDING_FOLDER_ID,
-  DELIVERY_FOLDER_ID
+  DELIVERY_FOLDER_ID,
+  COMMERCIAL_FOLDER_ID
 } from '../services/googleDriveFolderService';
 
 /**
@@ -53,6 +55,32 @@ export async function getDeliveryVideosHandler(req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Failed to fetch delivery videos from Google Drive folder',
+      error: error.message
+    });
+  }
+}
+
+/**
+ * GET /api/drive/commercial-videos
+ * Returns the list of video files from the Google Drive Commercial & Brand Ads (UGC) folder
+ */
+export async function getCommercialVideosHandler(req: Request, res: Response) {
+  try {
+    const forceRefresh = req.query.refresh === 'true';
+    const videos = await getCommercialFolderVideos(forceRefresh);
+
+    return res.json({
+      success: true,
+      count: videos.length,
+      category: 'Commercial & Brand Ads (UGC)',
+      folderId: COMMERCIAL_FOLDER_ID,
+      data: videos
+    });
+  } catch (error: any) {
+    console.error('getCommercialVideosHandler error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch commercial videos from Google Drive folder',
       error: error.message
     });
   }

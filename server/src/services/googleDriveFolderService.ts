@@ -34,6 +34,7 @@ export interface DriveVideoItem {
 
 export const WEDDING_FOLDER_ID = '1DWpN2HnX155PFo2Zoxgrn1e_8yJ6HEXS';
 export const DELIVERY_FOLDER_ID = '1JLwr-LaUbEsccKIT1oPqkKf17nFSmxoW';
+export const COMMERCIAL_FOLDER_ID = '1JLwr-LaUbEsccKIT1oPqkKf17nFSmxoW';
 
 interface CacheEntry {
   timestamp: number;
@@ -42,6 +43,7 @@ interface CacheEntry {
 
 let cachedWeddingData: CacheEntry | null = null;
 let cachedDeliveryData: CacheEntry | null = null;
+let cachedCommercialData: CacheEntry | null = null;
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes cache
 
 function unescapeHex(str: string): string {
@@ -137,6 +139,42 @@ const DELIVERY_CONFIG: FolderConfig = {
   },
   getDescription: (title: string) =>
     `Milestone delivery and heartfelt celebration cut for ${title}. Dynamic pacing, seamless cuts, and vivid color styling.`
+};
+
+const COMMERCIAL_CONFIG: FolderConfig = {
+  folderId: COMMERCIAL_FOLDER_ID,
+  categoryName: 'Commercial & Brand Ads (UGC)',
+  defaultTools: ['Premiere Pro', 'After Effects', 'DaVinci Resolve'],
+  cleanTitle: (filename: string, index: number, orientation: 'portrait' | 'landscape' | 'square') => {
+    const rawClean = filename
+      .replace(/\\/g, '')
+      .replace(/\.(mp4|mov|mkv|m4v|avi|webm)$/i, '')
+      .trim();
+    const lower = rawClean.toLowerCase();
+
+    if (lower === 'car') {
+      if (orientation === 'landscape') {
+        return 'Automobile Brand Commercial (16:9 Showcase)';
+      }
+      return `Luxury Automotive Ad — High-Velocity Cut 0${index + 1}`;
+    }
+    if (lower === 'baby') {
+      return 'Newborn Lifestyle & Product UGC Ad';
+    }
+    if (lower === 'birthday') {
+      return 'Celebration & Event Brand Commercial';
+    }
+    if (lower.includes('couple wish')) {
+      return 'Lifestyle & Relationship Brand Creative';
+    }
+
+    return rawClean
+      .split(/[\s_-]+/)
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ') + ' — Brand Ad';
+  },
+  getDescription: (title: string) =>
+    `Conversion-driven commercial creative and UGC brand ad for ${title}. Paced with high retention hooks, dynamic motion, and surgical sound design.`
 };
 
 /**
@@ -311,12 +349,32 @@ export async function getDeliveryFolderVideos(forceRefresh = false): Promise<Dri
 }
 
 /**
+ * Fetch and parse Commercial & Brand Ads (UGC) videos
+ */
+export async function getCommercialFolderVideos(forceRefresh = false): Promise<DriveVideoItem[]> {
+  const now = Date.now();
+  if (!forceRefresh && cachedCommercialData && now - cachedCommercialData.timestamp < CACHE_TTL_MS) {
+    return cachedCommercialData.videos;
+  }
+
+  const videos = await fetchFolderVideos(COMMERCIAL_CONFIG);
+  if (videos.length > 0 || !cachedCommercialData) {
+    cachedCommercialData = {
+      timestamp: now,
+      videos
+    };
+  }
+  return cachedCommercialData ? cachedCommercialData.videos : [];
+}
+
+/**
  * Get all connected Google Drive videos combined
  */
 export async function getAllDriveFolderVideos(forceRefresh = false): Promise<DriveVideoItem[]> {
-  const [wedding, delivery] = await Promise.all([
+  const [wedding, delivery, commercial] = await Promise.all([
     getWeddingFolderVideos(forceRefresh),
-    getDeliveryFolderVideos(forceRefresh)
+    getDeliveryFolderVideos(forceRefresh),
+    getCommercialFolderVideos(forceRefresh)
   ]);
-  return [...wedding, ...delivery];
+  return [...wedding, ...delivery, ...commercial];
 }

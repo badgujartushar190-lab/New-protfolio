@@ -1,7 +1,11 @@
 import { Request, Response } from 'express';
 import { prisma } from '../config/db';
 import { categorySchema } from '../validation/schemas';
-import { getWeddingFolderVideos, getDeliveryFolderVideos } from '../services/googleDriveFolderService';
+import { 
+  getWeddingFolderVideos, 
+  getDeliveryFolderVideos,
+  getCommercialFolderVideos 
+} from '../services/googleDriveFolderService';
 
 function slugify(text: string): string {
   return text
@@ -28,19 +32,23 @@ export async function getCategories(req: Request, res: Response) {
 
     let weddingDriveCount = 0;
     let deliveryDriveCount = 0;
+    let commercialDriveCount = 0;
     try {
-      const [weddingVids, deliveryVids] = await Promise.all([
+      const [weddingVids, deliveryVids, commercialVids] = await Promise.all([
         getWeddingFolderVideos(),
-        getDeliveryFolderVideos()
+        getDeliveryFolderVideos(),
+        getCommercialFolderVideos()
       ]);
       weddingDriveCount = weddingVids.length;
       deliveryDriveCount = deliveryVids.length;
+      commercialDriveCount = commercialVids.length;
     } catch (e) {}
 
     const formatted = categories.map(c => {
       let extraCount = 0;
       if (c.name === 'Wedding & Event Films') extraCount = weddingDriveCount;
       if (c.name === 'Delivery & Celebration Videos') extraCount = deliveryDriveCount;
+      if (c.name === 'Commercial & Brand Ads (UGC)') extraCount = commercialDriveCount;
 
       return {
         id: c.id,
