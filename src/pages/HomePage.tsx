@@ -19,7 +19,23 @@ export const HomePage: React.FC = () => {
 
   // Trigger Cinema Showreel
   const handleOpenShowreel = () => {
-    setActiveLightboxProject(PORTFOLIO_PROJECTS[0]);
+    if (PORTFOLIO_PROJECTS && PORTFOLIO_PROJECTS.length > 0) {
+      setActiveLightboxProject(PORTFOLIO_PROJECTS[0]);
+    } else {
+      setActiveLightboxProject({
+        id: "hero-showreel",
+        title: "TUSHA.FX — 2026 Creative Showreel Master",
+        category: "Showreel",
+        primaryCategory: "Showreel",
+        description: "Creative Video Editor & Motion Designer showreel master cut featuring commercial campaigns, cinematic color grading, surgical pacing, and narrative continuity.",
+        thumbnail: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&q=80",
+        videoUrl: "https://drive.google.com/file/d/1bvauM1Bhr_51R6n4CBqVDBl3H/preview",
+        tools: ["Premiere Pro", "After Effects", "DaVinci Resolve"],
+        duration: "01:24",
+        fps: "60 FPS",
+        resolution: "4K UHD"
+      });
+    }
   };
 
   // Trigger Explore Work scroll

@@ -15,7 +15,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenShowreel, onExploreWork }) => 
   const [currentTimecode, setCurrentTimecode] = useState('00:01:24:18');
 
   // Preview video clip or showreel asset
-  const showreelProject = PORTFOLIO_PROJECTS[0];
+  const showreelProject = PORTFOLIO_PROJECTS && PORTFOLIO_PROJECTS.length > 0 ? PORTFOLIO_PROJECTS[0] : null;
+  const showreelThumbnail = showreelProject?.thumbnail || "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&q=80";
 
   return (
     <section id="home" className="relative pt-28 md:pt-36 pb-16 md:pb-24 overflow-hidden z-10">
@@ -133,8 +134,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenShowreel, onExploreWork }) => 
               >
                 {/* Background Image / Video Poster */}
                 <img 
-                  src={showreelProject.thumbnail} 
-                  alt="TUSHA.FX Cinema Showreel Preview"
+                  src={showreelThumbnail} 
+                  alt={showreelProject?.title || "TUSHA.FX Cinema Showreel Preview"}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90"
                 />
 
