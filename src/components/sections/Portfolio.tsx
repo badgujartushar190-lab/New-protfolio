@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Play, Sparkles, Filter, Clock, Eye, Layers, RefreshCw, Film, ArrowRight } from 'lucide-react';
-import { PORTFOLIO_PROJECTS, PORTFOLIO_CATEGORIES } from '../../data/portfolioData';
+import { 
+  Play, Sparkles, Filter, Clock, Eye, Layers, RefreshCw, Film, 
+  ArrowRight, ArrowLeft, Heart, PartyPopper, Smartphone, Target, 
+  Mic, Bot, CheckCircle2, Sliders, Calendar, Upload 
+} from 'lucide-react';
+import { PORTFOLIO_PROJECTS, PORTFOLIO_CATEGORIES, CATEGORY_SHOWCASE_DATA, CategoryShowcase } from '../../data/portfolioData';
 import { Project } from '../../types';
 import { LiquidGlassCard } from '../ui/LiquidGlassCard';
 import { LiquidBadge } from '../ui/LiquidBadge';
@@ -26,10 +30,10 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
           const names = ['All Projects', ...catData.map(c => c.name)];
           setCategories([...new Set(names)]);
         } else {
-          setCategories(['All Projects']);
+          setCategories([...PORTFOLIO_CATEGORIES]);
         }
       } catch (err) {
-        setCategories(['All Projects']);
+        setCategories([...PORTFOLIO_CATEGORIES]);
       }
     }
     loadCategories();
@@ -45,13 +49,6 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
         const data = await fetchPortfolio(activeCategory);
         if (isMounted && data && data.projects) {
           setProjects(data.projects);
-          // If categories weren't fetched or empty, dynamically derive from projects
-          if (data.projects.length > 0) {
-            const projectCats = data.projects.map(p => p.category).filter(Boolean);
-            if (projectCats.length > 0) {
-              setCategories(prev => [...new Set(['All Projects', ...prev.filter(c => c !== 'All Projects'), ...projectCats])]);
-            }
-          }
         }
       } catch (err: any) {
         if (isMounted) {
@@ -68,6 +65,33 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
     loadPortfolio();
     return () => { isMounted = false; };
   }, [activeCategory]);
+
+  // Helper to get Category Icon
+  const getCategoryIcon = (categoryName: string) => {
+    switch (categoryName) {
+      case 'Wedding & Event Films':
+        return <Heart className="w-5 h-5 text-rose-500 fill-rose-500/20" />;
+      case 'Delivery & Celebration Videos':
+        return <PartyPopper className="w-5 h-5 text-amber-500" />;
+      case 'Instagram Reels & Shorts':
+        return <Smartphone className="w-5 h-5 text-royalViolet" />;
+      case 'Commercial & Brand Ads (UGC)':
+        return <Target className="w-5 h-5 text-electricBlue" />;
+      case 'Producast Video Editing':
+        return <Mic className="w-5 h-5 text-emerald-500" />;
+      case 'AI Video Production':
+        return <Bot className="w-5 h-5 text-fuchsia-500" />;
+      default:
+        return <Film className="w-5 h-5 text-royalViolet" />;
+    }
+  };
+
+  // Helper to filter projects by category
+  const getCategoryProjects = (catName: string) => {
+    return projects.filter(
+      p => p.category === catName || p.primaryCategory === catName
+    );
+  };
 
   return (
     <section id="portfolio" className="relative py-20 md:py-28 z-10">
@@ -93,192 +117,433 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
           </h2>
 
           <p className="text-base sm:text-lg text-obsidian-subtle leading-relaxed">
-            Connected to TUSHA.FX production REST API & Google Drive master playback. Click any project to launch the Cinema player, stream master cuts, or inspect project timeline specs.
+            Explore 6 specialized editing categories. All master cuts and commercial reels stream directly inside the high-resolution Cinema Player.
           </p>
         </div>
 
-        {/* Interactive Frosted Glass Category Filter Pills (Shown when categories exist) */}
-        {categories.length > 1 && (
-          <div className="relative mb-12">
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-2 px-1 -mx-2 sm:mx-0 sm:justify-center">
-              {categories.map((cat) => {
-                const isActive = activeCategory === cat;
+        {/* Interactive Category Filter Pills (Horizontal Scrollable on iOS & Mobile) */}
+        <div className="relative mb-12">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-2 px-1 -mx-2 sm:mx-0 sm:justify-center">
+            {categories.map((cat) => {
+              const isActive = activeCategory === cat;
+              const catProjectsCount = cat === "All Projects" ? projects.length : getCategoryProjects(cat).length;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide whitespace-nowrap transition-all duration-200 cursor-pointer select-none min-h-[44px] flex items-center justify-center gap-2 ${
+                    isActive
+                      ? 'bg-obsidian text-white shadow-pill scale-[1.02] border border-white/20'
+                      : 'liquid-glass text-obsidian/75 hover:text-obsidian hover:bg-white shadow-liquid-sm'
+                  }`}
+                >
+                  {cat !== "All Projects" && (
+                    <span className="opacity-90">{getCategoryIcon(cat)}</span>
+                  )}
+                  <span>{cat}</span>
+                  {catProjectsCount > 0 && (
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-black/5 text-obsidian'}`}>
+                      {catProjectsCount}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ========================================================================= */}
+        {/* VIEW 1: ALL PROJECTS — 6 CATEGORY SHOWCASE CARDS + DEDICATED SECTIONS    */}
+        {/* ========================================================================= */}
+        {activeCategory === "All Projects" && (
+          <div className="space-y-16">
+            
+            {/* 6 Premium Category Overview Cards */}
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h3 className="text-xl sm:text-2xl font-black text-obsidian tracking-tight">
+                    Portfolio Categories
+                  </h3>
+                  <p className="text-xs sm:text-sm text-obsidian-subtle">
+                    Click any category to filter projects or explore dedicated production specs.
+                  </p>
+                </div>
+                <span className="text-xs font-mono font-bold text-royalViolet px-3 py-1 rounded-full liquid-glass border border-white/80">
+                  6 SPECIALIZED DISCIPLINES
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                {CATEGORY_SHOWCASE_DATA.map((cat) => {
+                  const catProjects = getCategoryProjects(cat.name);
+                  return (
+                    <div
+                      key={cat.slug}
+                      onClick={() => setActiveCategory(cat.name)}
+                      className="group cursor-pointer"
+                    >
+                      <LiquidGlassCard
+                        variant="elevated"
+                        hoverEffect
+                        className="p-6 sm:p-7 border border-white h-full flex flex-col justify-between relative overflow-hidden transition-all duration-300"
+                      >
+                        {/* Ambient category gradient overlay */}
+                        <div className={`absolute top-0 right-0 w-44 h-44 bg-gradient-to-br ${cat.gradientOverlay} rounded-full blur-2xl pointer-events-none -mr-10 -mt-10`} />
+
+                        <div>
+                          {/* Top Row: Icon & Category Badge */}
+                          <div className="flex items-center justify-between mb-4">
+                            <div className="w-12 h-12 rounded-2xl liquid-glass flex items-center justify-center shadow-liquid-sm group-hover:scale-110 group-hover:bg-white transition-all duration-300 border border-white">
+                              {getCategoryIcon(cat.name)}
+                            </div>
+                            <span className="text-[10px] font-mono font-bold tracking-wider uppercase px-2.5 py-1 rounded-full bg-black/[0.04] text-obsidian/80 border border-black/[0.06]">
+                              {cat.badge}
+                            </span>
+                          </div>
+
+                          {/* Category Title & Tagline */}
+                          <h4 className="text-xl font-black text-obsidian group-hover:text-royalViolet transition-colors tracking-tight">
+                            {cat.name}
+                          </h4>
+                          <p className="text-xs font-semibold text-royalViolet mt-1">
+                            {cat.tagline}
+                          </p>
+
+                          {/* Craft Description */}
+                          <p className="text-xs text-obsidian-subtle leading-relaxed mt-3">
+                            {cat.description}
+                          </p>
+
+                          {/* Deliverables Checklist */}
+                          <div className="mt-4 pt-3 border-t border-black/[0.05] space-y-1.5">
+                            {cat.deliverables.slice(0, 3).map((item) => (
+                              <div key={item} className="flex items-center gap-2 text-[11px] text-obsidian/75">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                                <span>{item}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Card Footer: Project Status & CTA */}
+                        <div className="mt-6 pt-4 border-t border-black/[0.05] flex items-center justify-between">
+                          {catProjects.length > 0 ? (
+                            <span className="text-xs font-mono font-bold text-emerald-600 flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                              {catProjects.length} {catProjects.length === 1 ? 'Project Live' : 'Projects Live'}
+                            </span>
+                          ) : (
+                            <span className="text-xs font-mono font-semibold text-obsidian-muted flex items-center gap-1.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-royalViolet/50" />
+                              Projects Coming Soon
+                            </span>
+                          )}
+
+                          <span className="text-xs font-bold text-royalViolet flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                            <span>Explore</span>
+                            <ArrowRight size={14} />
+                          </span>
+                        </div>
+                      </LiquidGlassCard>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Dedicated Category Project Showcases */}
+            <div className="space-y-16">
+              {CATEGORY_SHOWCASE_DATA.map((cat) => {
+                const catProjects = getCategoryProjects(cat.name);
                 return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setActiveCategory(cat)}
-                    className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide whitespace-nowrap transition-all duration-200 cursor-pointer select-none min-h-[44px] flex items-center justify-center ${
-                      isActive
-                        ? 'bg-obsidian text-white shadow-pill scale-[1.02] border border-white/20'
-                        : 'liquid-glass text-obsidian/75 hover:text-obsidian hover:bg-white shadow-liquid-sm'
-                    }`}
-                  >
-                    {cat}
-                    {cat === "All Projects" && (
-                      <span className={`ml-2 text-[10px] px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-black/5 text-obsidian'}`}>
-                        {projects.length}
-                      </span>
+                  <div key={cat.slug} id={`category-${cat.slug}`} className="space-y-6 pt-6">
+                    {/* Category Subsection Header */}
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-black/[0.06] pb-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-2xl liquid-glass flex items-center justify-center border border-white">
+                          {getCategoryIcon(cat.name)}
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h3 className="text-xl sm:text-2xl font-black text-obsidian tracking-tight">
+                              {cat.name}
+                            </h3>
+                            <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-royalViolet/10 text-royalViolet">
+                              {cat.badge}
+                            </span>
+                          </div>
+                          <p className="text-xs text-obsidian-subtle mt-0.5">
+                            {cat.tagline}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-mono text-obsidian-subtle">
+                          Tools: {cat.tools.join(', ')}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* If Category Has Projects: Render Live Video Cards */}
+                    {catProjects.length > 0 ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                        {catProjects.map((project) => (
+                          <div
+                            key={project.id}
+                            onClick={() => onOpenProject(project)}
+                            className="group cursor-pointer"
+                          >
+                            <LiquidGlassCard
+                              variant="elevated"
+                              hoverEffect
+                              className="p-3.5 sm:p-4 border border-white/95 h-full flex flex-col justify-between"
+                            >
+                              <div className="relative aspect-video rounded-2xl overflow-hidden bg-obsidian mb-4 shadow-sm">
+                                <img
+                                  src={project.thumbnail}
+                                  alt={project.title}
+                                  loading="lazy"
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-obsidian/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                  <div className="w-13 h-13 rounded-full liquid-glass-elevated flex items-center justify-center text-obsidian group-hover:scale-115 group-hover:bg-white shadow-liquid-hover transition-all duration-300 border border-white">
+                                    <Play className="w-5 h-5 fill-obsidian text-obsidian ml-0.5" />
+                                  </div>
+                                </div>
+                                <div className="absolute top-3 left-3">
+                                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-white/85 text-obsidian shadow-sm backdrop-blur-md border border-white/90">
+                                    {project.category}
+                                  </span>
+                                </div>
+                                {project.duration && (
+                                  <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-black/60 text-white backdrop-blur-md">
+                                    {project.duration}
+                                  </div>
+                                )}
+                              </div>
+                              <h4 className="text-base font-bold text-obsidian group-hover:text-royalViolet transition-colors line-clamp-1">
+                                {project.title}
+                              </h4>
+                              <p className="text-xs text-obsidian-subtle line-clamp-2 mt-1">
+                                {project.description}
+                              </p>
+                            </LiquidGlassCard>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      /* Category Dedicated Coming Soon State */
+                      <LiquidGlassCard
+                        variant="elevated"
+                        className="p-8 sm:p-10 border border-white text-center space-y-4"
+                      >
+                        <div className="w-14 h-14 rounded-2xl liquid-glass flex items-center justify-center mx-auto text-royalViolet shadow-liquid-sm">
+                          {getCategoryIcon(cat.name)}
+                        </div>
+                        <div className="space-y-1.5 max-w-lg mx-auto">
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-royalViolet/10 text-royalViolet border border-royalViolet/20">
+                            <Sparkles size={12} />
+                            <span>Post-Production in Progress</span>
+                          </div>
+                          <h4 className="text-xl font-bold text-obsidian">
+                            Projects Coming Soon
+                          </h4>
+                          <p className="text-xs sm:text-sm text-obsidian-subtle leading-relaxed">
+                            Master cuts and client showcase reels for <strong>{cat.name}</strong> are currently in post-production. Projects uploaded via the Admin Dashboard will automatically appear here.
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                          <a
+                            href="/admin"
+                            className="px-5 py-2 rounded-full text-xs font-bold bg-obsidian text-white shadow-pill hover:bg-black/85 transition-all flex items-center gap-2"
+                          >
+                            <Upload size={13} />
+                            <span>Add Project via Admin</span>
+                          </a>
+                          <a
+                            href={`#contact`}
+                            className="px-5 py-2 rounded-full text-xs font-bold text-obsidian liquid-glass hover:bg-white transition-all shadow-liquid-sm"
+                          >
+                            Inquire for {cat.name}
+                          </a>
+                        </div>
+                      </LiquidGlassCard>
                     )}
-                  </button>
+                  </div>
                 );
               })}
             </div>
           </div>
         )}
 
-        {/* Loading Skeletons */}
-        {isLoading && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 animate-pulse">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="rounded-3xl liquid-glass p-4 border border-white/80 space-y-4">
-                <div className="aspect-video bg-black/10 rounded-2xl flex items-center justify-center">
-                  <RefreshCw className="w-6 h-6 text-royalViolet/40 animate-spin" />
-                </div>
-                <div className="h-4 bg-black/10 rounded w-3/4" />
-                <div className="h-3 bg-black/5 rounded w-1/2" />
-              </div>
-            ))}
-          </div>
-        )}
+        {/* ========================================================================= */}
+        {/* VIEW 2: SINGLE FILTERED CATEGORY SHOWCASE                                */}
+        {/* ========================================================================= */}
+        {activeCategory !== "All Projects" && (
+          <div className="space-y-8">
+            {/* Category Banner Card */}
+            {(() => {
+              const currentCat = CATEGORY_SHOWCASE_DATA.find(c => c.name === activeCategory) || {
+                name: activeCategory,
+                slug: 'custom',
+                tagline: 'Specialized Production Cut',
+                description: 'Custom video editing and motion graphics.',
+                badge: 'SPECIALIZED',
+                tools: ['Premiere Pro', 'DaVinci Resolve', 'After Effects'],
+                deliverables: ['Master Cut', 'Color Grade', '4K UHD Delivery']
+              };
+              const catProjects = getCategoryProjects(activeCategory);
 
-        {/* Empty State when no projects added yet */}
-        {!isLoading && projects.length === 0 && (
-          <div className="max-w-2xl mx-auto my-8">
-            <LiquidGlassCard variant="elevated" className="p-8 sm:p-12 text-center border border-white space-y-6">
-              <div className="w-16 h-16 rounded-3xl liquid-glass flex items-center justify-center mx-auto text-royalViolet shadow-liquid">
-                <Film className="w-8 h-8" />
-              </div>
+              return (
+                <div className="space-y-8">
+                  {/* Category Hero Glass Banner */}
+                  <LiquidGlassCard variant="elevated" className="p-6 sm:p-8 border border-white relative overflow-hidden">
+                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setActiveCategory("All Projects")}
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-royalViolet hover:underline cursor-pointer"
+                          >
+                            <ArrowLeft size={14} />
+                            <span>View All Categories</span>
+                          </button>
+                          <span className="text-obsidian-subtle">•</span>
+                          <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-royalViolet/10 text-royalViolet">
+                            {currentCat.badge}
+                          </span>
+                        </div>
 
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-royalViolet/10 text-royalViolet border border-royalViolet/20">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Curating Showcase</span>
-                </div>
-                <h3 className="text-2xl font-black text-obsidian tracking-tight">
-                  Portfolio Under Dynamic Curation
-                </h3>
-                <p className="text-sm text-obsidian-subtle leading-relaxed max-w-lg mx-auto">
-                  I am currently updating this showcase with real Google Drive master edits. You can add new projects directly via the Admin Dashboard, or contact me to review private reels.
-                </p>
-              </div>
+                        <div className="flex items-center gap-3">
+                          <div className="w-12 h-12 rounded-2xl liquid-glass flex items-center justify-center shadow-liquid-sm border border-white">
+                            {getCategoryIcon(currentCat.name)}
+                          </div>
+                          <div>
+                            <h3 className="text-2xl sm:text-3xl font-black text-obsidian tracking-tight">
+                              {currentCat.name}
+                            </h3>
+                            <p className="text-xs sm:text-sm font-semibold text-royalViolet">
+                              {currentCat.tagline}
+                            </p>
+                          </div>
+                        </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <a
-                  href="/admin"
-                  className="px-6 py-2.5 rounded-full text-xs font-bold bg-obsidian text-white shadow-pill hover:bg-black/85 transition-all flex items-center gap-2"
-                >
-                  <span>Open Admin Dashboard</span>
-                  <ArrowRight size={14} />
-                </a>
-                <a
-                  href="#contact"
-                  className="px-6 py-2.5 rounded-full text-xs font-bold text-obsidian liquid-glass hover:bg-white transition-all shadow-liquid-sm"
-                >
-                  Get in Touch
-                </a>
-              </div>
-            </LiquidGlassCard>
-          </div>
-        )}
+                        <p className="text-xs sm:text-sm text-obsidian-subtle max-w-2xl leading-relaxed">
+                          {currentCat.description}
+                        </p>
+                      </div>
 
-        {/* Projects Grid */}
-        {!isLoading && projects.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {projects.map((project) => (
-              <div
-                key={project.id}
-                onClick={() => onOpenProject(project)}
-                className="group cursor-pointer"
-              >
-                <LiquidGlassCard
-                  variant="elevated"
-                  hoverEffect
-                  className="p-3.5 sm:p-4 border border-white/95 h-full flex flex-col justify-between"
-                >
-                  {/* Image Container with Center Liquid Play Button */}
-                  <div className="relative aspect-video rounded-2xl overflow-hidden bg-obsidian mb-4 shadow-sm">
-                    <img
-                      src={project.thumbnail}
-                      alt={project.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                    />
-
-                    {/* Dark gradient vignette */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-obsidian/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
-
-                    {/* Centered Liquid Glass Play Button */}
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-13 h-13 rounded-full liquid-glass-elevated flex items-center justify-center text-obsidian group-hover:scale-115 group-hover:bg-white shadow-liquid-hover transition-all duration-300 border border-white">
-                        <Play className="w-5 h-5 fill-obsidian text-obsidian ml-0.5" />
+                      {/* Right side specs */}
+                      <div className="flex-shrink-0 w-full md:w-auto p-4 rounded-2xl bg-black/[0.02] border border-black/[0.05] space-y-2">
+                        <p className="text-[10px] font-mono font-bold uppercase text-obsidian">
+                          Production Deliverables:
+                        </p>
+                        <div className="space-y-1">
+                          {currentCat.deliverables.map(d => (
+                            <div key={d} className="flex items-center gap-2 text-xs text-obsidian/80">
+                              <CheckCircle2 size={13} className="text-emerald-500" />
+                              <span>{d}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
+                  </LiquidGlassCard>
 
-                    {/* Top Category Badge */}
-                    <div className="absolute top-3 left-3">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-white/85 text-obsidian shadow-sm backdrop-blur-md border border-white/90">
-                        {project.category}
-                      </span>
-                    </div>
-
-                    {/* Top Right Duration / Cuts badge */}
-                    <div className="absolute top-3 right-3 flex items-center gap-1">
-                      {project.fileIds && project.fileIds.length > 1 && (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-royalViolet text-white backdrop-blur-md">
-                          {project.fileIds.length} CUTS
-                        </span>
-                      )}
-                      {project.duration && (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-black/60 text-white backdrop-blur-md">
-                          {project.duration}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Bottom Stats & FPS */}
-                    <div className="absolute bottom-2.5 inset-x-3 flex items-center justify-between text-white/90 text-[10px] font-mono">
-                      <span>{project.resolution || '4K UHD'}</span>
-                      <span>{project.fps || '60 FPS'}</span>
-                    </div>
-                  </div>
-
-                  {/* Project Info */}
-                  <div className="space-y-2 flex-grow">
-                    <h3 className="text-lg font-bold text-obsidian group-hover:text-royalViolet transition-colors line-clamp-1">
-                      {project.title}
-                    </h3>
-                    <p className="text-xs text-obsidian-subtle leading-relaxed line-clamp-2">
-                      {project.description}
-                    </p>
-                  </div>
-
-                  {/* Footer Tools Pills */}
-                  <div className="mt-4 pt-3 border-t border-black/[0.05] flex items-center justify-between">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {project.tools && project.tools.slice(0, 2).map((tool) => (
-                        <span
-                          key={tool}
-                          className="text-[10px] font-semibold text-obsidian-muted px-2 py-0.5 rounded-full bg-black/[0.04]"
+                  {/* Projects Grid for this Category */}
+                  {catProjects.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                      {catProjects.map((project) => (
+                        <div
+                          key={project.id}
+                          onClick={() => onOpenProject(project)}
+                          className="group cursor-pointer"
                         >
-                          {tool}
-                        </span>
+                          <LiquidGlassCard
+                            variant="elevated"
+                            hoverEffect
+                            className="p-3.5 sm:p-4 border border-white/95 h-full flex flex-col justify-between"
+                          >
+                            <div className="relative aspect-video rounded-2xl overflow-hidden bg-obsidian mb-4 shadow-sm">
+                              <img
+                                src={project.thumbnail}
+                                alt={project.title}
+                                loading="lazy"
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-obsidian/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+                              <div className="absolute inset-0 flex items-center justify-center">
+                                <div className="w-13 h-13 rounded-full liquid-glass-elevated flex items-center justify-center text-obsidian group-hover:scale-115 group-hover:bg-white shadow-liquid-hover transition-all duration-300 border border-white">
+                                  <Play className="w-5 h-5 fill-obsidian text-obsidian ml-0.5" />
+                                </div>
+                              </div>
+                              <div className="absolute top-3 left-3">
+                                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-white/85 text-obsidian shadow-sm backdrop-blur-md border border-white/90">
+                                  {project.category}
+                                </span>
+                              </div>
+                              {project.duration && (
+                                <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-black/60 text-white backdrop-blur-md">
+                                  {project.duration}
+                                </div>
+                              )}
+                            </div>
+                            <h4 className="text-base font-bold text-obsidian group-hover:text-royalViolet transition-colors line-clamp-1">
+                              {project.title}
+                            </h4>
+                            <p className="text-xs text-obsidian-subtle line-clamp-2 mt-1">
+                              {project.description}
+                            </p>
+                          </LiquidGlassCard>
+                        </div>
                       ))}
-                      {project.tools && project.tools.length > 2 && (
-                        <span className="text-[10px] font-semibold text-obsidian-subtle">
-                          +{project.tools.length - 2}
-                        </span>
-                      )}
                     </div>
-
-                    <span className="text-xs font-bold text-royalViolet flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                      <span>Watch</span>
-                      <span>→</span>
-                    </span>
-                  </div>
-                </LiquidGlassCard>
-              </div>
-            ))}
+                  ) : (
+                    /* Filtered Category Coming Soon State */
+                    <LiquidGlassCard
+                      variant="elevated"
+                      className="p-8 sm:p-12 border border-white text-center space-y-4 max-w-2xl mx-auto"
+                    >
+                      <div className="w-16 h-16 rounded-3xl liquid-glass flex items-center justify-center mx-auto text-royalViolet shadow-liquid">
+                        {getCategoryIcon(currentCat.name)}
+                      </div>
+                      <div className="space-y-2">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-royalViolet/10 text-royalViolet border border-royalViolet/20">
+                          <Sparkles size={12} />
+                          <span>Projects Coming Soon</span>
+                        </div>
+                        <h4 className="text-2xl font-black text-obsidian tracking-tight">
+                          {currentCat.name} Showcase Coming Soon
+                        </h4>
+                        <p className="text-xs sm:text-sm text-obsidian-subtle leading-relaxed max-w-md mx-auto">
+                          Master video cuts for <strong>{currentCat.name}</strong> are currently in post-production. You can upload new video projects directly from the Admin Dashboard, or get in touch for custom bookings.
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
+                        <a
+                          href="/admin"
+                          className="px-6 py-2.5 rounded-full text-xs font-bold bg-obsidian text-white shadow-pill hover:bg-black/85 transition-all flex items-center gap-2"
+                        >
+                          <Upload size={14} />
+                          <span>Upload Video in Admin</span>
+                        </a>
+                        <a
+                          href="#contact"
+                          className="px-6 py-2.5 rounded-full text-xs font-bold text-obsidian liquid-glass hover:bg-white transition-all shadow-liquid-sm"
+                        >
+                          Book {currentCat.name}
+                        </a>
+                      </div>
+                    </LiquidGlassCard>
+                  )}
+                </div>
+              );
+            })()}
           </div>
         )}
       </div>

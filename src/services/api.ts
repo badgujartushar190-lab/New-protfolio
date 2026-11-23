@@ -1,5 +1,5 @@
 import { Project, CategoryType, ContactFormData } from '../types';
-import { PORTFOLIO_PROJECTS, SERVICES, TESTIMONIALS, BRAND } from '../data/portfolioData';
+import { PORTFOLIO_PROJECTS, PORTFOLIO_CATEGORIES, SERVICES, TESTIMONIALS, BRAND } from '../data/portfolioData';
 
 const API_BASE = '/api';
 
@@ -53,8 +53,13 @@ export async function fetchCategories(includeEmpty = false): Promise<{ id?: stri
     }
     throw new Error('Invalid categories response');
   } catch (error) {
-    console.warn('Categories API unavailable:', error);
-    return [];
+    console.warn('Categories API unavailable, falling back to defined categories:', error);
+    return PORTFOLIO_CATEGORIES.filter(c => c !== 'All Projects').map((name, i) => ({
+      id: `cat-${i + 1}`,
+      name,
+      slug: name.toLowerCase().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-'),
+      projectCount: 0
+    }));
   }
 }
 
