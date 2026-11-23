@@ -5,7 +5,7 @@ import { extractGoogleDriveId, getGoogleDriveThumbnailUrl } from '../utils/googl
 import { 
   getWeddingFolderVideos, 
   getDeliveryFolderVideos,
-  getCommercialFolderVideos 
+  getCommercialFolderVideos
 } from '../services/googleDriveFolderService';
 
 // Helper to generate URL-safe slugs
@@ -91,7 +91,7 @@ export async function getPortfolio(req: Request, res: Response) {
     const catLower = category ? String(category).toLowerCase().trim() : '';
     const isWeddingCat = catLower === 'wedding & event films' || catLower === 'wedding-event-films';
     const isDeliveryCat = catLower === 'delivery & celebration videos' || catLower === 'delivery-celebration-videos';
-    const isCommercialCat = catLower === 'commercial & brand ads (ugc)' || catLower === 'commercial-brand-ads-ugc' || (catLower.includes('commercial') && catLower.includes('brand'));
+    const isCommercialCat = catLower === 'commercial & brand ads (ugc)' || catLower === 'commercial-brand-ads-ugc' || catLower.includes('commercial');
     const isAllCat = !category || category === 'All Projects' || category === 'All';
 
     let allCombinedProjects: any[] = [...formattedProjects];

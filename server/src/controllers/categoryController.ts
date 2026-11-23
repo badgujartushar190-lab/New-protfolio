@@ -4,7 +4,7 @@ import { categorySchema } from '../validation/schemas';
 import { 
   getWeddingFolderVideos, 
   getDeliveryFolderVideos,
-  getCommercialFolderVideos 
+  getCommercialFolderVideos
 } from '../services/googleDriveFolderService';
 
 function slugify(text: string): string {

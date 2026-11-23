@@ -62,7 +62,7 @@ export async function getDeliveryVideosHandler(req: Request, res: Response) {
 
 /**
  * GET /api/drive/commercial-videos
- * Returns the list of video files from the Google Drive Commercial & Brand Ads (UGC) folder
+ * Returns the list of video files from the Google Drive Commercial & Brand Ads folder
  */
 export async function getCommercialVideosHandler(req: Request, res: Response) {
   try {
@@ -80,7 +80,7 @@ export async function getCommercialVideosHandler(req: Request, res: Response) {
     console.error('getCommercialVideosHandler error:', error);
     return res.status(500).json({
       success: false,
-      message: 'Failed to fetch commercial videos from Google Drive folder',
+      message: 'Failed to fetch commercial ads videos from Google Drive folder',
       error: error.message
     });
   }
@@ -101,7 +101,7 @@ export async function streamVideoHandler(req: Request, res: Response) {
   }
 
   const range = req.headers.range;
-  const driveUrl = `https://drive.usercontent.google.com/download?id=${fileId}&export=download`;
+  const driveUrl = `https://drive.usercontent.google.com/download?id=${fileId}&export=download&confirm=t`;
 
   const headers: Record<string, string> = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'

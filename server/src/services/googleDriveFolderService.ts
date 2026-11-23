@@ -3,6 +3,7 @@
  * Manages dynamic synchronization with Google Drive folders:
  * 1. Wedding & Event Films: 1DWpN2HnX155PFo2Zoxgrn1e_8yJ6HEXS
  * 2. Delivery & Celebration Videos: 1JLwr-LaUbEsccKIT1oPqkKf17nFSmxoW
+ * 3. Commercial & Brand Ads (UGC): 1Brfmpms9-o2eaWAk224acWya1TLu-DA4
  */
 
 export interface DriveVideoItem {
@@ -34,7 +35,7 @@ export interface DriveVideoItem {
 
 export const WEDDING_FOLDER_ID = '1DWpN2HnX155PFo2Zoxgrn1e_8yJ6HEXS';
 export const DELIVERY_FOLDER_ID = '1JLwr-LaUbEsccKIT1oPqkKf17nFSmxoW';
-export const COMMERCIAL_FOLDER_ID = '1JLwr-LaUbEsccKIT1oPqkKf17nFSmxoW';
+export const COMMERCIAL_FOLDER_ID = '1Brfmpms9-o2eaWAk224acWya1TLu-DA4';
 
 interface CacheEntry {
   timestamp: number;
@@ -144,37 +145,40 @@ const DELIVERY_CONFIG: FolderConfig = {
 const COMMERCIAL_CONFIG: FolderConfig = {
   folderId: COMMERCIAL_FOLDER_ID,
   categoryName: 'Commercial & Brand Ads (UGC)',
-  defaultTools: ['Premiere Pro', 'After Effects', 'DaVinci Resolve'],
-  cleanTitle: (filename: string, index: number, orientation: 'portrait' | 'landscape' | 'square') => {
+  defaultTools: ['Premiere Pro', 'After Effects', 'DaVinci Resolve', 'Photoshop'],
+  cleanTitle: (filename: string, index: number) => {
     const rawClean = filename
       .replace(/\\/g, '')
       .replace(/\.(mp4|mov|mkv|m4v|avi|webm)$/i, '')
       .trim();
     const lower = rawClean.toLowerCase();
 
-    if (lower === 'car') {
-      if (orientation === 'landscape') {
-        return 'Automobile Brand Commercial (16:9 Showcase)';
-      }
-      return `Luxury Automotive Ad — High-Velocity Cut 0${index + 1}`;
+    if (lower.includes('abdul')) {
+      return 'Dr. Abdul Clinic — Brand Story & Medical UGC Ad';
     }
-    if (lower === 'baby') {
-      return 'Newborn Lifestyle & Product UGC Ad';
+    if (lower.includes('sempal') || lower.includes('sample')) {
+      return 'Surgical Pacing Brand Reel — Viral Hook Campaign';
     }
-    if (lower === 'birthday') {
-      return 'Celebration & Event Brand Commercial';
+    if (lower.includes('20260302171343') || index === 1) {
+      return 'Premium Brand Commercial — Direct Response Master 01';
     }
-    if (lower.includes('couple wish')) {
-      return 'Lifestyle & Relationship Brand Creative';
+    if (lower.includes('20260307090204') || index === 2) {
+      return 'High-Conversion E-Commerce Ad — Hook & Conversion 02';
+    }
+    if (lower.includes('20260307145317') || index === 3) {
+      return 'Dynamic Product Showcase — UGC Kinetic Cut 03';
+    }
+    if (lower.includes('wa0017') || index === 5) {
+      return 'Direct-to-Consumer UGC Ad — Lifestyle & Product Story';
     }
 
     return rawClean
       .split(/[\s_-]+/)
       .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ') + ' — Brand Ad';
+      .join(' ');
   },
   getDescription: (title: string) =>
-    `Conversion-driven commercial creative and UGC brand ad for ${title}. Paced with high retention hooks, dynamic motion, and surgical sound design.`
+    `High-converting UGC & brand ad for ${title}. Engineered with retention hooks, velocity pacing, sound design, and persuasive call-to-action.`
 };
 
 /**
@@ -226,8 +230,8 @@ async function fetchFolderVideos(config: FolderConfig): Promise<DriveVideoItem[]
         const thumbnailUrl = `https://drive.google.com/thumbnail?id=${id}&sz=w1280`;
 
         // Default dimensions
-        let width = 720;
-        let height = 1280;
+        let width = 1080;
+        let height = 1920;
         let aspectRatio: DriveVideoItem['aspectRatio'] = '9:16';
         let orientation: DriveVideoItem['orientation'] = 'portrait';
 
@@ -269,6 +273,12 @@ async function fetchFolderVideos(config: FolderConfig): Promise<DriveVideoItem[]
         const title = config.cleanTitle(filename, idx, orientation);
         const description = config.getDescription(title);
 
+        const tagMap: Record<string, string> = {
+          'Wedding & Event Films': 'Wedding Film',
+          'Delivery & Celebration Videos': 'Celebration Reel',
+          'Commercial & Brand Ads (UGC)': 'UGC Ad Creative'
+        };
+
         return {
           id: `gdrive-${id}`,
           fileId: id,
@@ -281,14 +291,14 @@ async function fetchFolderVideos(config: FolderConfig): Promise<DriveVideoItem[]
           thumbnail: thumbnailUrl,
           videoUrl: `https://drive.google.com/file/d/${id}/view`,
           streamUrl: `/api/drive/stream/${id}`,
-          duration: orientation === 'portrait' ? '0:35' : '1:15',
+          duration: orientation === 'portrait' ? '0:45' : '1:15',
           aspectRatio,
           width,
           height,
           orientation,
           tools: config.defaultTools,
           tags: [
-            config.categoryName === 'Wedding & Event Films' ? 'Wedding Film' : 'Celebration Reel',
+            tagMap[config.categoryName] || 'Video Creative',
             orientation === 'portrait' ? '9:16 Reel' : '16:9 Master',
             width >= 1080 ? '4K 60FPS' : '1080p HD'
           ],
@@ -349,7 +359,7 @@ export async function getDeliveryFolderVideos(forceRefresh = false): Promise<Dri
 }
 
 /**
- * Fetch and parse Commercial & Brand Ads (UGC) videos
+ * Fetch and parse Commercial & Brand Ads (UGC) Videos
  */
 export async function getCommercialFolderVideos(forceRefresh = false): Promise<DriveVideoItem[]> {
   const now = Date.now();
