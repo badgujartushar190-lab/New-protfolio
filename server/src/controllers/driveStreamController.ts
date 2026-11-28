@@ -8,7 +8,8 @@ import {
   WEDDING_FOLDER_ID,
   DELIVERY_FOLDER_ID,
   COMMERCIAL_FOLDER_ID,
-  INSTAGRAM_FOLDER_ID
+  INSTAGRAM_FOLDER_ID,
+  AI_VIDEO_FOLDER_ID
 } from '../services/googleDriveFolderService';
 
 /**
@@ -128,6 +129,7 @@ export async function getAiVideosHandler(req: Request, res: Response) {
       success: true,
       count: videos.length,
       category: 'AI Video Production',
+      folderId: AI_VIDEO_FOLDER_ID,
       data: videos
     });
   } catch (error: any) {
@@ -224,6 +226,72 @@ export async function streamVideoHandler(req: Request, res: Response) {
         message: 'Error streaming video from Google Drive upstream',
         error: err.message
       });
+    }
+    res.end();
+  }
+}
+
+/**
+ * GET /api/drive/thumbnail/:fileId
+ * Proxies Google Drive thumbnails to avoid CORS, 429 rate limits, and referrer blocks in browser
+ */
+export async function streamThumbnailHandler(req: Request, res: Response) {
+  const { fileId } = req.params;
+
+  if (!fileId || !/^[a-zA-Z0-9_-]{20,}$/.test(fileId)) {
+    return res.status(400).send('Invalid Google Drive File ID');
+  }
+
+  const lh3Url = `https://lh3.googleusercontent.com/d/${fileId}=w1280`;
+
+  try {
+    const upstreamRes = await fetch(lh3Url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+      }
+    });
+
+    if (upstreamRes.ok && upstreamRes.body) {
+      res.setHeader('Content-Type', upstreamRes.headers.get('content-type') || 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      const reader = upstreamRes.body.getReader();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!res.write(value)) {
+          await new Promise(resolve => res.once('drain', resolve));
+        }
+      }
+      return res.end();
+    }
+
+    // Fallback to drive.google.com/thumbnail
+    const driveThumbUrl = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1280`;
+    const fallbackRes = await fetch(driveThumbUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+      }
+    });
+
+    if (fallbackRes.ok && fallbackRes.body) {
+      res.setHeader('Content-Type', fallbackRes.headers.get('content-type') || 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      const reader = fallbackRes.body.getReader();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!res.write(value)) {
+          await new Promise(resolve => res.once('drain', resolve));
+        }
+      }
+      return res.end();
+    }
+
+    return res.status(upstreamRes.status || 500).send('Thumbnail unavailable');
+  } catch (err: any) {
+    console.error(`Thumbnail stream error for fileId ${fileId}:`, err.message);
+    if (!res.headersSent) {
+      return res.status(502).send('Error streaming thumbnail');
     }
     res.end();
   }

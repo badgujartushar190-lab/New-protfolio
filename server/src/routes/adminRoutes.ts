@@ -1,18 +1,22 @@
 import { Router } from 'express';
 import { authMiddleware } from '../middleware/authMiddleware';
 import { upload } from '../services/storageService';
-import { createProject, updateProject, deleteProject } from '../controllers/portfolioController';
+import { createProject, updateProject, deleteProject, getAdminProjects } from '../controllers/portfolioController';
 import { createCategory, updateCategory, deleteCategory } from '../controllers/categoryController';
 import { getEnquiries, updateEnquiryStatus, deleteEnquiry } from '../controllers/enquiryController';
 import { updateSiteContent } from '../controllers/siteContentController';
-import { uploadMedia } from '../controllers/uploadController';
+import { uploadMedia, getStorageStatus } from '../controllers/uploadController';
 
 const router = Router();
 
 // Protect all admin routes
 router.use(authMiddleware as any);
 
+// Storage Status & Capacity
+router.get('/storage-status', getStorageStatus);
+
 // Projects
+router.get('/projects', getAdminProjects);
 router.post('/projects', createProject);
 router.put('/projects/:id', updateProject);
 router.delete('/projects/:id', deleteProject);

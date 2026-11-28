@@ -29,8 +29,27 @@ export async function fetchPortfolio(category?: string): Promise<{
   } catch (error) {
     console.warn('Backend API unavailable, serving structured offline dataset:', error);
     let projects = PORTFOLIO_PROJECTS;
-    if (category && category !== 'All Projects') {
-      projects = PORTFOLIO_PROJECTS.filter(p => p.category === category || p.primaryCategory === category);
+    if (category && category !== 'All Projects' && category !== 'All') {
+      const catNorm = category.toLowerCase().trim();
+      projects = PORTFOLIO_PROJECTS.filter(p => {
+        const pCat = (p.category || p.primaryCategory || '').toLowerCase().trim();
+        if (pCat === catNorm) return true;
+        if (catNorm.includes('ai')) return pCat.includes('ai');
+        if (catNorm.includes('wedding')) return pCat.includes('wedding');
+        if (catNorm.includes('celebration') || catNorm.includes('delivery') || catNorm.includes('birthday')) {
+          return pCat.includes('delivery') || pCat.includes('celebration') || pCat.includes('birthday');
+        }
+        if (catNorm.includes('reels') || catNorm.includes('shorts') || catNorm.includes('instagram')) {
+          return pCat.includes('reels') || pCat.includes('shorts') || pCat.includes('instagram');
+        }
+        if (catNorm.includes('commercial') || catNorm.includes('ugc') || catNorm.includes('brand')) {
+          return pCat.includes('commercial') || pCat.includes('ugc') || pCat.includes('brand');
+        }
+        if (catNorm.includes('producast') || (catNorm.includes('product') && !catNorm.includes('production'))) {
+          return pCat.includes('producast') || (pCat.includes('product') && !pCat.includes('production'));
+        }
+        return false;
+      });
     }
     return {
       showreel: PORTFOLIO_PROJECTS[0] || null,
@@ -53,13 +72,26 @@ export async function fetchCategories(includeEmpty = false): Promise<{ id?: stri
     }
     throw new Error('Invalid categories response');
   } catch (error) {
-    console.warn('Categories API unavailable, falling back to defined categories:', error);
-    return PORTFOLIO_CATEGORIES.filter(c => c !== 'All Projects').map((name, i) => ({
-      id: `cat-${i + 1}`,
-      name,
-      slug: name.toLowerCase().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-'),
-      projectCount: 0
-    }));
+    console.warn('Categories API unavailable, falling back to defined categories with cached project counts:', error);
+    return PORTFOLIO_CATEGORIES.filter(c => c !== 'All Projects').map((name, i) => {
+      const catLower = name.toLowerCase().trim();
+      const count = PORTFOLIO_PROJECTS.filter(p => {
+        const pCat = (p.category || p.primaryCategory || '').toLowerCase().trim();
+        if (pCat === catLower) return true;
+        if (catLower.includes('wedding')) return pCat.includes('wedding');
+        if (catLower.includes('celebration') || catLower.includes('delivery')) return pCat.includes('celebration') || pCat.includes('delivery');
+        if (catLower.includes('reels') || catLower.includes('shorts')) return pCat.includes('reels') || pCat.includes('shorts');
+        if (catLower.includes('commercial') || catLower.includes('ugc')) return pCat.includes('commercial') || pCat.includes('ugc');
+        if (catLower.includes('ai')) return pCat.includes('ai');
+        return false;
+      }).length;
+      return {
+        id: `cat-${i + 1}`,
+        name,
+        slug: name.toLowerCase().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-'),
+        projectCount: count
+      };
+    });
   }
 }
 
@@ -104,25 +136,36 @@ export async function fetchSiteContent(): Promise<any> {
 /**
  * Submit client project enquiry
  */
-export async function submitEnquiryApi(formData: ContactFormData): Promise<{ success: boolean; message: string }> {
+export async function submitEnquiryApi(formData: ContactFormData): Promise<{ success: boolean; message: string; data?: any }> {
   try {
+    const payload = {
+      name: formData.name,
+      email: formData.email,
+      project_type: formData.projectType,
+      projectType: formData.projectType,
+      budget: formData.budget,
+      message: formData.message,
+      hp_field: formData.hp_field || ''
+    };
+
     const res = await fetch(`${API_BASE}/enquiries`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      body: JSON.stringify(formData)
+      body: JSON.stringify(payload)
     });
 
-    const json = await res.json();
+    const json = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(json.message || `Server returned ${res.status}`);
     }
 
     return {
       success: true,
-      message: json.message || 'Enquiry submitted successfully'
+      message: json.message || "Thank you! Your project enquiry has been submitted successfully. I'll get back to you soon.",
+      data: json.data
     };
   } catch (error: any) {
     console.error('API enquiry submission error:', error);
@@ -200,6 +243,16 @@ export async function deleteAdminEnquiryApi(id: string, token?: string): Promise
 /**
  * Admin Projects API
  */
+export async function fetchAdminProjectsApi(token?: string): Promise<any[]> {
+  const headers: Record<string, string> = {};
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const res = await fetch(`${API_BASE}/admin/projects`, { headers });
+  if (!res.ok) throw new Error('Failed to fetch admin projects');
+  const json = await res.json();
+  return json.data || [];
+}
+
 export async function createAdminProjectApi(projectData: any, token?: string): Promise<any> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -303,7 +356,7 @@ export async function updateAdminSiteContentApi(siteData: any, token?: string): 
 /**
  * Admin Upload API (Media upload for video or thumbnail)
  */
-export async function uploadMediaApi(file: File, token?: string): Promise<{ url: string; fileName: string }> {
+export async function uploadMediaApi(file: File, token?: string): Promise<{ url: string; fileName: string; size: number }> {
   const formData = new FormData();
   formData.append('file', file);
 
@@ -318,5 +371,82 @@ export async function uploadMediaApi(file: File, token?: string): Promise<{ url:
 
   const json = await res.json();
   if (!res.ok) throw new Error(json.message || 'Media upload failed');
+  return json.data;
+}
+
+/**
+ * Admin Upload with live progress tracking (for large video files up to 500MB)
+ */
+export function uploadMediaWithProgressApi(
+  file: File,
+  onProgress: (percent: number) => void,
+  token?: string
+): Promise<{ url: string; fileName: string; size: number }> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const formData = new FormData();
+    formData.append('file', file);
+
+    xhr.upload.addEventListener('progress', (e) => {
+      if (e.lengthComputable) {
+        const percent = Math.round((e.loaded / e.total) * 100);
+        onProgress(percent);
+      }
+    });
+
+    xhr.addEventListener('load', () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const res = JSON.parse(xhr.responseText);
+          if (res.success && res.data) {
+            resolve(res.data);
+          } else {
+            reject(new Error(res.message || 'Upload failed'));
+          }
+        } catch {
+          reject(new Error('Invalid server response during upload'));
+        }
+      } else {
+        try {
+          const res = JSON.parse(xhr.responseText);
+          reject(new Error(res.message || `Upload failed with status ${xhr.status}`));
+        } catch {
+          reject(new Error(`Upload failed with status ${xhr.status}`));
+        }
+      }
+    });
+
+    xhr.addEventListener('error', () => {
+      reject(new Error('Network error during upload'));
+    });
+
+    xhr.open('POST', `${API_BASE}/admin/upload`);
+    if (token) {
+      xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    }
+    xhr.send(formData);
+  });
+}
+
+/**
+ * Admin Storage Status & Capacity API
+ */
+export async function fetchStorageStatusApi(token?: string): Promise<{
+  totalUsedMB: number;
+  totalUsedGB: number;
+  maxCapacityMB: number;
+  maxCapacityGB: number;
+  percentUsed: number;
+  isWarning: boolean;
+  maxFileLimitMB: number;
+  videoCount: number;
+  thumbnailCount: number;
+  totalFiles: number;
+}> {
+  const headers: Record<string, string> = {};
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  const res = await fetch(`${API_BASE}/admin/storage-status`, { headers });
+  const json = await res.json();
+  if (!res.ok || !json.success) throw new Error(json.message || 'Failed to fetch storage status');
   return json.data;
 }

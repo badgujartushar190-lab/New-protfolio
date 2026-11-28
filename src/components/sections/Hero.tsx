@@ -16,7 +16,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenShowreel, onExploreWork }) => 
 
   // Preview video clip or showreel asset
   const showreelProject = PORTFOLIO_PROJECTS && PORTFOLIO_PROJECTS.length > 0 ? PORTFOLIO_PROJECTS[0] : null;
-  const showreelThumbnail = showreelProject?.thumbnail || "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&q=80";
+  const showreelThumbnail = "/hero-showreel.jpg";
 
   return (
     <section id="home" className="relative pt-28 md:pt-36 pb-16 md:pb-24 overflow-hidden z-10">
@@ -70,27 +70,27 @@ export const Hero: React.FC<HeroProps> = ({ onOpenShowreel, onExploreWork }) => 
               <LiquidButton
                 variant="frosted"
                 size="lg"
-                onClick={onOpenShowreel}
-                icon={<Play className="w-4 h-4 fill-obsidian" />}
+                onClick={onExploreWork}
+                icon={<Film className="w-4 h-4 text-royalViolet" />}
                 className="w-full sm:w-auto"
               >
-                Watch Showreel
+                Browse Portfolio
               </LiquidButton>
             </div>
 
             {/* Quick Metrics Bar */}
             <div className="pt-8 border-t border-black/[0.06] grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 text-left">
               <div>
-                <p className="text-2xl sm:text-3xl font-black text-obsidian tracking-tight">5+</p>
+                <p className="text-2xl sm:text-3xl font-black text-obsidian tracking-tight">2+</p>
                 <p className="text-xs text-obsidian-subtle font-medium">Years Experience</p>
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-black text-obsidian tracking-tight">250+</p>
-                <p className="text-xs text-obsidian-subtle font-medium">Projects Cut</p>
+                <p className="text-2xl sm:text-3xl font-black text-obsidian tracking-tight">70</p>
+                <p className="text-xs text-obsidian-subtle font-medium">Projects Completed</p>
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-black text-royalViolet tracking-tight">100%</p>
-                <p className="text-xs text-obsidian-subtle font-medium">Client Rating</p>
+                <p className="text-2xl sm:text-3xl font-black text-royalViolet tracking-tight">25+</p>
+                <p className="text-xs text-obsidian-subtle font-medium">Happy Clients</p>
               </div>
             </div>
           </div>
@@ -127,51 +127,50 @@ export const Hero: React.FC<HeroProps> = ({ onOpenShowreel, onExploreWork }) => 
                 </div>
               </div>
 
-              {/* Video Screen Container */}
+              {/* Video Screen Container (Static Showcase Image - No Video Playback) */}
               <div 
-                className="relative aspect-video rounded-2xl overflow-hidden bg-obsidian cursor-pointer group shadow-inner"
-                onClick={onOpenShowreel}
+                className="relative aspect-video rounded-2xl overflow-hidden bg-obsidian select-none group shadow-inner"
               >
-                {/* Background Image / Video Poster */}
+                {/* Background Showcase Image (Laptop Suite Photo) */}
                 <img 
                   src={showreelThumbnail} 
-                  alt={showreelProject?.title || "TUSHA.FX Cinema Showreel Preview"}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90"
+                  alt="TUSHA.FX — 2026 Editorial Reel"
+                  className="w-full h-full object-cover object-[center_38%] group-hover:scale-102 transition-transform duration-700"
                 />
 
-                {/* Dark Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-black/30 group-hover:opacity-80 transition-opacity" />
+                {/* Subtle Ambient Vignette Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-obsidian/20 to-black/30 pointer-events-none" />
 
-                {/* Centered Big Liquid Play Button */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full liquid-glass-elevated flex items-center justify-center text-obsidian group-hover:scale-110 shadow-2xl transition-all duration-300 border border-white">
-                    <Play className="w-7 h-7 sm:w-8 sm:h-8 fill-obsidian ml-1 text-obsidian" />
-                  </div>
-                </div>
-
-                {/* Video Badges Overlay */}
-                <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-black/60 text-white backdrop-blur-md border border-white/20">
-                    Cinema Showreel
+                {/* Badges Overlay - Top Left */}
+                <div className="absolute top-3 left-3 flex items-center gap-2 pointer-events-none z-10">
+                  <span className="px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold tracking-wider uppercase bg-black/75 text-white backdrop-blur-md border border-white/20 shadow-sm">
+                    CINEMA SHOWREEL
                   </span>
-                  <span className="px-2 py-1 rounded-full text-[10px] font-mono font-semibold bg-royalViolet/80 text-white backdrop-blur-md">
+                  <span className="px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-mono font-bold bg-royalViolet text-white backdrop-blur-md shadow-sm">
                     01:24
                   </span>
                 </div>
 
-                {/* Bottom Left Title */}
-                <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between">
+                {/* Centered Cinema Play Button (Visual Match to Reference Mockup) */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/95 text-obsidian shadow-2xl flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                    <Play className="w-6 h-6 sm:w-7 sm:h-7 text-obsidian fill-current translate-x-0.5" />
+                  </div>
+                </div>
+
+                {/* Bottom Left Title & Click to Play Badge */}
+                <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between pointer-events-none z-10">
                   <div>
-                    <p className="text-white text-sm sm:text-base font-bold tracking-wide drop-shadow-md">
+                    <p className="text-white text-sm sm:text-base font-extrabold tracking-wide drop-shadow-md">
                       TUSHA.FX — 2026 Editorial Reel
                     </p>
-                    <p className="text-white/70 text-xs drop-shadow">
+                    <p className="text-white/80 text-xs drop-shadow font-medium">
                       Commercials • Cinematic Reels • Motion Graphics
                     </p>
                   </div>
-                  <span className="text-[10px] font-mono font-medium text-white/80 bg-black/40 px-2 py-1 rounded backdrop-blur-sm">
+                  <div className="hidden xs:inline-flex items-center px-3 py-1 rounded-md bg-black/70 backdrop-blur-md text-white/90 text-[11px] font-bold border border-white/20 shadow">
                     Click to Play
-                  </span>
+                  </div>
                 </div>
               </div>
 

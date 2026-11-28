@@ -1,4 +1,6 @@
 import { Request, Response } from 'express';
+import path from 'path';
+import fs from 'fs';
 import { prisma } from '../config/db';
 import { projectSchema } from '../validation/schemas';
 import { extractGoogleDriveId, getGoogleDriveThumbnailUrl } from '../utils/googleDrive';
@@ -42,6 +44,11 @@ export async function getPortfolio(req: Request, res: Response) {
       whereClause.is_featured = true;
     }
 
+    // For public portfolio visitors, filter only published projects unless all=true is specified
+    if (req.query.all !== 'true') {
+      whereClause.status = { not: 'draft' };
+    }
+
     // Get projects ordered by sort_order
     const projects = await prisma.project.findMany({
       where: whereClause,
@@ -64,30 +71,36 @@ export async function getPortfolio(req: Request, res: Response) {
     });
 
     // Format fields (parse JSON arrays if needed)
-    const formattedProjects = projects.map(p => ({
-      id: p.id,
-      title: p.title,
-      slug: p.slug,
-      category: p.category.name,
-      categorySlug: p.category.slug,
-      categoryId: p.category_id,
-      description: p.description,
-      client: p.client_name,
-      duration: p.duration,
-      videoUrl: p.video_url,
-      thumbnail: p.thumbnail_url,
-      tools: p.tools_used.split(',').map(t => t.trim()),
-      featured: p.is_featured,
-      sortOrder: p.sort_order,
-      fileIds: p.file_ids ? JSON.parse(p.file_ids) : [],
-      aspectRatio: p.aspect_ratio,
-      fps: p.fps,
-      resolution: p.resolution,
-      tags: p.tags ? JSON.parse(p.tags) : [],
-      liveUrl: p.live_url,
-      githubUrl: p.github_url,
-      createdAt: p.created_at
-    }));
+    const formattedProjects = projects.map(p => {
+      const isDriveVideo = (p.file_ids && p.file_ids !== '[]' && p.file_ids.length > 2) || (p.video_url && extractGoogleDriveId(p.video_url));
+      return {
+        id: p.id,
+        title: p.title,
+        slug: p.slug,
+        category: p.category.name,
+        categorySlug: p.category.slug,
+        categoryId: p.category_id,
+        description: p.description,
+        client: p.client_name,
+        duration: p.duration,
+        videoUrl: p.video_url,
+        thumbnail: p.thumbnail_url,
+        tools: p.tools_used.split(',').map(t => t.trim()),
+        featured: p.is_featured,
+        sortOrder: p.sort_order,
+        fileIds: p.file_ids ? JSON.parse(p.file_ids) : [],
+        aspectRatio: p.aspect_ratio,
+        fps: p.fps,
+        resolution: p.resolution,
+        tags: p.tags ? JSON.parse(p.tags) : [],
+        liveUrl: p.live_url,
+        githubUrl: p.github_url,
+        status: (p as any).status || 'published',
+        source: isDriveVideo ? 'google-drive-sync' : 'direct-upload',
+        storageType: isDriveVideo ? 'drive' : 'local',
+        createdAt: p.created_at
+      };
+    });
 
     // Check category requests for connected Google Drive folders
     const catLower = category ? String(category).toLowerCase().trim() : '';
@@ -157,6 +170,16 @@ export async function getPortfolio(req: Request, res: Response) {
       }
     }
 
+    // Deduplicate projects to ensure unique video entries
+    const seenIds = new Set<string>();
+    const deduplicatedProjects = allCombinedProjects.filter(p => {
+      const idKey = p.fileId || (p.fileIds && p.fileIds[0]) || p.id;
+      if (!idKey) return true;
+      if (seenIds.has(idKey)) return false;
+      seenIds.add(idKey);
+      return true;
+    });
+
     const primaryShowreel = showreel ? {
       id: showreel.id,
       title: showreel.title,
@@ -166,23 +189,23 @@ export async function getPortfolio(req: Request, res: Response) {
       thumbnail: showreel.thumbnail_url,
       tools: showreel.tools_used.split(',').map(t => t.trim()),
       fileIds: showreel.file_ids ? JSON.parse(showreel.file_ids) : []
-    } : (allCombinedProjects[0] ? {
-      id: allCombinedProjects[0].id,
-      title: allCombinedProjects[0].title,
-      slug: (allCombinedProjects[0] as any).slug || 'wedding-reel-master',
-      category: allCombinedProjects[0].category,
-      videoUrl: allCombinedProjects[0].videoUrl,
-      thumbnail: allCombinedProjects[0].thumbnail,
-      tools: allCombinedProjects[0].tools,
-      fileIds: allCombinedProjects[0].fileIds
+    } : (deduplicatedProjects[0] ? {
+      id: deduplicatedProjects[0].id,
+      title: deduplicatedProjects[0].title,
+      slug: (deduplicatedProjects[0] as any).slug || 'wedding-reel-master',
+      category: deduplicatedProjects[0].category,
+      videoUrl: deduplicatedProjects[0].videoUrl,
+      thumbnail: deduplicatedProjects[0].thumbnail,
+      tools: deduplicatedProjects[0].tools,
+      fileIds: deduplicatedProjects[0].fileIds
     } : null);
 
     return res.json({
       success: true,
-      count: allCombinedProjects.length,
+      count: deduplicatedProjects.length,
       data: {
         showreel: primaryShowreel,
-        projects: allCombinedProjects
+        projects: deduplicatedProjects
       }
     });
   } catch (error: any) {
@@ -245,15 +268,45 @@ export async function createProject(req: Request, res: Response) {
     const validated = projectSchema.parse(req.body);
     const slug = validated.slug ? slugify(validated.slug) : slugify(validated.title);
 
-    // Resolve or auto-create category
+    // Resolve or auto-create category with alias support for the 6 canonical categories
     let category = await prisma.category.findFirst({
       where: {
         OR: [
           { id: validated.category_id },
-          { name: { equals: validated.category_id } }
+          { name: { equals: validated.category_id } },
+          { slug: slugify(validated.category_id) }
         ]
       }
     });
+
+    if (!category) {
+      const catLower = validated.category_id.toLowerCase().trim();
+      if (catLower.includes('birthday') || catLower.includes('celebration')) {
+        category = await prisma.category.findFirst({
+          where: { OR: [{ slug: 'delivery-celebration-videos' }, { name: 'Delivery & Celebration Videos' }] }
+        });
+      } else if (catLower.includes('product') || catLower.includes('producast')) {
+        category = await prisma.category.findFirst({
+          where: { OR: [{ slug: 'producast-video-editing' }, { name: 'Producast Video Editing' }] }
+        });
+      } else if (catLower.includes('wedding')) {
+        category = await prisma.category.findFirst({
+          where: { OR: [{ slug: 'wedding-event-films' }, { name: 'Wedding & Event Films' }] }
+        });
+      } else if (catLower.includes('reel') || catLower.includes('short')) {
+        category = await prisma.category.findFirst({
+          where: { OR: [{ slug: 'instagram-reels-shorts' }, { name: 'Instagram Reels & Shorts' }] }
+        });
+      } else if (catLower.includes('commercial') || catLower.includes('ugc')) {
+        category = await prisma.category.findFirst({
+          where: { OR: [{ slug: 'commercial-brand-ads-ugc' }, { name: 'Commercial & Brand Ads (UGC)' }] }
+        });
+      } else if (catLower.includes('ai')) {
+        category = await prisma.category.findFirst({
+          where: { OR: [{ slug: 'ai-video-production' }, { name: 'AI Video Production' }] }
+        });
+      }
+    }
 
     if (!category) {
       const catSlug = slugify(validated.category_id);
@@ -299,7 +352,8 @@ export async function createProject(req: Request, res: Response) {
         resolution: validated.resolution,
         tags: validated.tags,
         live_url: validated.live_url,
-        github_url: validated.github_url
+        github_url: validated.github_url,
+        status: validated.status || 'published'
       },
       include: { category: true }
     });
@@ -340,6 +394,35 @@ export async function updateProject(req: Request, res: Response) {
 
     // Parse Google Drive Video URL if updated
     const updateData: any = { ...validated };
+
+    if (validated.category_id) {
+      // Resolve category with alias support
+      let category = await prisma.category.findFirst({
+        where: {
+          OR: [
+            { id: validated.category_id },
+            { name: { equals: validated.category_id } },
+            { slug: slugify(validated.category_id) }
+          ]
+        }
+      });
+      if (!category) {
+        const catLower = validated.category_id.toLowerCase().trim();
+        if (catLower.includes('birthday') || catLower.includes('celebration')) {
+          category = await prisma.category.findFirst({
+            where: { OR: [{ slug: 'delivery-celebration-videos' }, { name: 'Delivery & Celebration Videos' }] }
+          });
+        } else if (catLower.includes('product') || catLower.includes('producast')) {
+          category = await prisma.category.findFirst({
+            where: { OR: [{ slug: 'producast-video-editing' }, { name: 'Producast Video Editing' }] }
+          });
+        }
+      }
+      if (category) {
+        updateData.category_id = category.id;
+      }
+    }
+
     if (validated.video_url) {
       const driveId = extractGoogleDriveId(validated.video_url);
       if (driveId) {
@@ -381,6 +464,30 @@ export async function deleteProject(req: Request, res: Response) {
       return res.status(404).json({ success: false, message: 'Project not found' });
     }
 
+    // Safe deletion: remove local upload files to free up disk space
+    if (existing.video_url && existing.video_url.startsWith('/uploads/')) {
+      const localFilePath = path.resolve(process.cwd(), existing.video_url.replace(/^\//, ''));
+      if (fs.existsSync(localFilePath)) {
+        try {
+          fs.unlinkSync(localFilePath);
+          console.log(`Reclaimed storage: Deleted video ${localFilePath}`);
+        } catch (err) {
+          console.warn('Could not delete video file:', err);
+        }
+      }
+    }
+    if (existing.thumbnail_url && existing.thumbnail_url.startsWith('/uploads/')) {
+      const localThumbPath = path.resolve(process.cwd(), existing.thumbnail_url.replace(/^\//, ''));
+      if (fs.existsSync(localThumbPath)) {
+        try {
+          fs.unlinkSync(localThumbPath);
+          console.log(`Reclaimed storage: Deleted thumbnail ${localThumbPath}`);
+        } catch (err) {
+          console.warn('Could not delete thumbnail file:', err);
+        }
+      }
+    }
+
     await prisma.project.delete({ where: { id } });
 
     return res.json({
@@ -389,5 +496,99 @@ export async function deleteProject(req: Request, res: Response) {
     });
   } catch (error: any) {
     return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+/**
+ * Admin: GET /api/admin/projects
+ * Returns all portfolio projects (both published and drafts, local and Google Drive synced)
+ */
+export async function getAdminProjects(req: Request, res: Response) {
+  try {
+    const projects = await prisma.project.findMany({
+      include: {
+        category: {
+          select: { id: true, name: true, slug: true }
+        }
+      },
+      orderBy: { created_at: 'desc' }
+    });
+
+    const formattedDbProjects = projects.map(p => {
+      const isDriveVideo = (p.file_ids && p.file_ids !== '[]' && p.file_ids.length > 2) || (p.video_url && extractGoogleDriveId(p.video_url));
+      return {
+        id: p.id,
+        title: p.title,
+        slug: p.slug,
+        category: p.category.name,
+        categorySlug: p.category.slug,
+        categoryId: p.category_id,
+        description: p.description,
+        client: p.client_name,
+        duration: p.duration,
+        videoUrl: p.video_url,
+        thumbnail: p.thumbnail_url,
+        tools: p.tools_used.split(',').map(t => t.trim()),
+        featured: p.is_featured,
+        sortOrder: p.sort_order,
+        fileIds: p.file_ids ? JSON.parse(p.file_ids) : [],
+        aspectRatio: p.aspect_ratio || '16:9',
+        fps: p.fps,
+        resolution: p.resolution,
+        status: (p as any).status || 'published',
+        source: isDriveVideo ? 'google-drive-sync' : 'direct-upload',
+        storageType: isDriveVideo ? 'drive' : 'local',
+        createdAt: p.created_at
+      };
+    });
+
+    // Also include Google Drive folder videos so the admin can review the full gallery
+    let driveVideos: any[] = [];
+    try {
+      const [wedding, delivery, commercial, instagram, ai] = await Promise.all([
+        getWeddingFolderVideos(),
+        getDeliveryFolderVideos(),
+        getCommercialFolderVideos(),
+        getInstagramFolderVideos(),
+        getAiFolderVideos()
+      ]);
+      driveVideos = [...wedding, ...delivery, ...commercial, ...instagram, ...ai];
+    } catch (err) {
+      console.warn('Could not fetch drive videos for admin view:', err);
+    }
+
+    // Deduplicate against DB items
+    const seenIds = new Set<string>();
+    formattedDbProjects.forEach(p => {
+      const key = (p.fileIds && p.fileIds[0]) || p.id;
+      if (key) seenIds.add(key);
+    });
+
+    const nonDuplicateDriveVideos = driveVideos.filter(d => {
+      const key = d.fileId || (d.fileIds && d.fileIds[0]) || d.id;
+      if (!key) return true;
+      if (seenIds.has(key)) return false;
+      seenIds.add(key);
+      return true;
+    }).map(d => ({
+      ...d,
+      status: 'published',
+      source: 'google-drive-folder',
+      storageType: 'drive'
+    }));
+
+    const combined = [...formattedDbProjects, ...nonDuplicateDriveVideos];
+
+    return res.json({
+      success: true,
+      count: combined.length,
+      data: combined
+    });
+  } catch (error: any) {
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to retrieve admin projects',
+      error: error.message
+    });
   }
 }

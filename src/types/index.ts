@@ -21,6 +21,9 @@ export interface Project {
   tags?: string[];
   liveUrl?: string;
   githubUrl?: string;
+  source?: 'direct-upload' | 'google-drive-sync' | 'google-drive-folder' | string;
+  storageType?: 'local' | 'drive';
+  status?: 'published' | 'draft';
 }
 
 export interface PackageTier {
@@ -69,4 +72,5 @@ export interface ContactFormData {
   projectType: string;
   budget?: string;
   message: string;
+  hp_field?: string;
 }

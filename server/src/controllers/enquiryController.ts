@@ -11,6 +11,33 @@ export async function createEnquiry(req: Request, res: Response) {
   try {
     const validated = enquirySchema.parse(req.body);
 
+    // 1. Basic Spam Honeypot Protection: if honeypot is populated by bots, drop silently
+    if (validated.hp_field && validated.hp_field.trim() !== '') {
+      console.warn('🤖 Spam bot submission blocked by honeypot field.');
+      return res.status(200).json({
+        success: true,
+        message: "Thank you! Your project enquiry has been submitted successfully. I'll get back to you soon."
+      });
+    }
+
+    // 2. Duplicate submission prevention: check for identical submissions in the last 60 seconds
+    const oneMinuteAgo = new Date(Date.now() - 60 * 1000);
+    const existingRecent = await prisma.enquiry.findFirst({
+      where: {
+        email: validated.email,
+        message: validated.message,
+        created_at: { gte: oneMinuteAgo }
+      }
+    });
+
+    if (existingRecent) {
+      return res.status(429).json({
+        success: false,
+        message: 'A duplicate project enquiry was recently submitted. Please wait a moment before sending another.'
+      });
+    }
+
+    // 3. Persist enquiry into database (always available in Admin Dashboard)
     const enquiry = await prisma.enquiry.create({
       data: {
         name: validated.name,
@@ -23,38 +50,42 @@ export async function createEnquiry(req: Request, res: Response) {
       }
     });
 
-    // Send async email notification
-    sendEnquiryNotification({
+    // 4. Send email notification via Resend and wait for actual delivery response
+    const emailResult = await sendEnquiryNotification({
       name: validated.name,
       email: validated.email,
       phone: validated.phone,
       projectType: validated.project_type,
       budget: validated.budget,
-      message: validated.message
-    }).catch(err => console.error('Notification error:', err));
+      message: validated.message,
+      submissionDate: enquiry.created_at
+    });
 
+    // 5. Return success response to client
     return res.status(201).json({
       success: true,
-      message: 'Thank you! Your project enquiry has been submitted. Tushar will contact you shortly.',
+      message: "Thank you! Your project enquiry has been submitted successfully. I'll get back to you soon.",
       data: {
         id: enquiry.id,
+        deliveryId: emailResult.id,
         createdAt: enquiry.created_at
       }
     });
   } catch (error: any) {
-    if (error.name === 'ZodError') {
-      return res.status(400).json({
-        success: false,
-        message: 'Please provide valid project enquiry details.',
-        errors: error.errors
-      });
-    }
-    console.error('Error submitting enquiry:', error);
-    return res.status(500).json({
+  if (error.name === 'ZodError') {
+    const firstIssue = error.errors?.[0]?.message || 'Please provide valid project enquiry details.';
+    return res.status(400).json({
       success: false,
-      message: 'Failed to submit enquiry. Please reach out via WhatsApp or email directly.'
+      message: firstIssue,
+      errors: error.errors
     });
   }
+  console.error('Error submitting enquiry:', error);
+  return res.status(500).json({
+    success: false,
+    message: 'Failed to process enquiry. Please try again or reach out directly.'
+  });
+}
 }
 
 /**

@@ -15,10 +15,10 @@ export const BRAND = {
   githubUrl: "https://github.com/badgujartushar190-lab/",
   location: "India / Available Worldwide Remote",
   stats: [
-    { label: "Years Experience", value: "5+", description: "Crafting visual stories" },
-    { label: "Projects Completed", value: "250+", description: "Commercials, reels & films" },
-    { label: "Happy Clients", value: "120+", description: "Creators, agencies & brands" },
-    { label: "Industry Awards", value: "12", description: "Editing & motion honors" },
+    { label: "Years Experience", value: "2+", description: "Crafting visual stories" },
+    { label: "Projects Completed", value: "70", description: "Commercials, reels & films" },
+    { label: "Happy Clients", value: "25+", description: "Creators, agencies & brands" },
+    { label: "Industry Awards", value: "10", description: "Editing & motion honors" },
   ]
 };
 
@@ -26,7 +26,948 @@ export const BRAND = {
 export const getDriveEmbedUrl = (fileId: string) => `https://drive.google.com/file/d/${fileId}/preview`;
 
 // Structured Portfolio Projects (Dynamic - Populated via Google Drive & Admin Panel)
-export const PORTFOLIO_PROJECTS: Project[] = [];
+export const PORTFOLIO_PROJECTS: Project[] = [
+  {
+    "id": "gdrive-16ZwO9quF3A8dtVZ9qPHmph9qj9dYpjXf",
+    "fileId": "16ZwO9quF3A8dtVZ9qPHmph9qj9dYpjXf",
+    "fileIds": [
+      "16ZwO9quF3A8dtVZ9qPHmph9qj9dYpjXf"
+    ],
+    "title": "Event Shoot Reel — Master Cut 01",
+    "category": "Wedding & Event Films",
+    "primaryCategory": "Wedding & Event Films",
+    "description": "Emotional narrative cinema and celebratory highlights for Event Shoot Reel — Master Cut 01. Graded and timed with surgical pacing.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/16ZwO9quF3A8dtVZ9qPHmph9qj9dYpjXf=w1280",
+    "videoUrl": "https://drive.google.com/file/d/16ZwO9quF3A8dtVZ9qPHmph9qj9dYpjXf/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "DaVinci Resolve",
+      "Premiere Pro",
+      "Sony FX3"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Wedding Film",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1uci921vooRWy1x7sc59BQ_I6SrDpD3xQ",
+    "fileId": "1uci921vooRWy1x7sc59BQ_I6SrDpD3xQ",
+    "fileIds": [
+      "1uci921vooRWy1x7sc59BQ_I6SrDpD3xQ"
+    ],
+    "title": "Event Shoot Reel — Master Cut 02",
+    "category": "Wedding & Event Films",
+    "primaryCategory": "Wedding & Event Films",
+    "description": "Emotional narrative cinema and celebratory highlights for Event Shoot Reel — Master Cut 02. Graded and timed with surgical pacing.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1uci921vooRWy1x7sc59BQ_I6SrDpD3xQ=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1uci921vooRWy1x7sc59BQ_I6SrDpD3xQ/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "DaVinci Resolve",
+      "Premiere Pro",
+      "Sony FX3"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Wedding Film",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-15JWBeVLVfcJvCfnlXUc9qntUAxBB7eHT",
+    "fileId": "15JWBeVLVfcJvCfnlXUc9qntUAxBB7eHT",
+    "fileIds": [
+      "15JWBeVLVfcJvCfnlXUc9qntUAxBB7eHT"
+    ],
+    "title": "Sai & Tushar Wedding Film — Part 03",
+    "category": "Wedding & Event Films",
+    "primaryCategory": "Wedding & Event Films",
+    "description": "Emotional narrative cinema and celebratory highlights for Sai & Tushar Wedding Film — Part 03. Graded and timed with surgical pacing.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/15JWBeVLVfcJvCfnlXUc9qntUAxBB7eHT=w1280",
+    "videoUrl": "https://drive.google.com/file/d/15JWBeVLVfcJvCfnlXUc9qntUAxBB7eHT/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "DaVinci Resolve",
+      "Premiere Pro",
+      "Sony FX3"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Wedding Film",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1CaNPaKuFTWAn7th55gHSUs-qhom4DbcZ",
+    "fileId": "1CaNPaKuFTWAn7th55gHSUs-qhom4DbcZ",
+    "fileIds": [
+      "1CaNPaKuFTWAn7th55gHSUs-qhom4DbcZ"
+    ],
+    "title": "Sai & Tushar Wedding Film — Part 04",
+    "category": "Wedding & Event Films",
+    "primaryCategory": "Wedding & Event Films",
+    "description": "Emotional narrative cinema and celebratory highlights for Sai & Tushar Wedding Film — Part 04. Graded and timed with surgical pacing.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1CaNPaKuFTWAn7th55gHSUs-qhom4DbcZ=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1CaNPaKuFTWAn7th55gHSUs-qhom4DbcZ/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "DaVinci Resolve",
+      "Premiere Pro",
+      "Sony FX3"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Wedding Film",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1ognVG7pbeFWierDr794RMdmMeFj_S3V2",
+    "fileId": "1ognVG7pbeFWierDr794RMdmMeFj_S3V2",
+    "fileIds": [
+      "1ognVG7pbeFWierDr794RMdmMeFj_S3V2"
+    ],
+    "title": "Sai & Tushar Wedding Film — Part 05",
+    "category": "Wedding & Event Films",
+    "primaryCategory": "Wedding & Event Films",
+    "description": "Emotional narrative cinema and celebratory highlights for Sai & Tushar Wedding Film — Part 05. Graded and timed with surgical pacing.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1ognVG7pbeFWierDr794RMdmMeFj_S3V2=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1ognVG7pbeFWierDr794RMdmMeFj_S3V2/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "DaVinci Resolve",
+      "Premiere Pro",
+      "Sony FX3"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Wedding Film",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1uvfNNTuXMvRSFtfg9lYzoeNs3x5OjEIV",
+    "fileId": "1uvfNNTuXMvRSFtfg9lYzoeNs3x5OjEIV",
+    "fileIds": [
+      "1uvfNNTuXMvRSFtfg9lYzoeNs3x5OjEIV"
+    ],
+    "title": "The Grand Beginning — Cinematic Teaser",
+    "category": "Wedding & Event Films",
+    "primaryCategory": "Wedding & Event Films",
+    "description": "Emotional narrative cinema and celebratory highlights for The Grand Beginning — Cinematic Teaser. Graded and timed with surgical pacing.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1uvfNNTuXMvRSFtfg9lYzoeNs3x5OjEIV=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1uvfNNTuXMvRSFtfg9lYzoeNs3x5OjEIV/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "DaVinci Resolve",
+      "Premiere Pro",
+      "Sony FX3"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Wedding Film",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1lJDzkxB54dpoZneoNFEOaeRK55HsNblY",
+    "fileId": "1lJDzkxB54dpoZneoNFEOaeRK55HsNblY",
+    "fileIds": [
+      "1lJDzkxB54dpoZneoNFEOaeRK55HsNblY"
+    ],
+    "title": "Sai & Tushar Wedding Film — Part 07",
+    "category": "Wedding & Event Films",
+    "primaryCategory": "Wedding & Event Films",
+    "description": "Emotional narrative cinema and celebratory highlights for Sai & Tushar Wedding Film — Part 07. Graded and timed with surgical pacing.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1lJDzkxB54dpoZneoNFEOaeRK55HsNblY=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1lJDzkxB54dpoZneoNFEOaeRK55HsNblY/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "DaVinci Resolve",
+      "Premiere Pro",
+      "Sony FX3"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Wedding Film",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1DHPbybx2IAW-PYmlz-B1ycogXXBbbkU8",
+    "fileId": "1DHPbybx2IAW-PYmlz-B1ycogXXBbbkU8",
+    "fileIds": [
+      "1DHPbybx2IAW-PYmlz-B1ycogXXBbbkU8"
+    ],
+    "title": "Sai & Tushar Wedding Film — Part 08",
+    "category": "Wedding & Event Films",
+    "primaryCategory": "Wedding & Event Films",
+    "description": "Emotional narrative cinema and celebratory highlights for Sai & Tushar Wedding Film — Part 08. Graded and timed with surgical pacing.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1DHPbybx2IAW-PYmlz-B1ycogXXBbbkU8=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1DHPbybx2IAW-PYmlz-B1ycogXXBbbkU8/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "DaVinci Resolve",
+      "Premiere Pro",
+      "Sony FX3"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Wedding Film",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1bs3WVk4oqHg7_9eIXkBKxoQeFnNsxp-p",
+    "fileId": "1bs3WVk4oqHg7_9eIXkBKxoQeFnNsxp-p",
+    "fileIds": [
+      "1bs3WVk4oqHg7_9eIXkBKxoQeFnNsxp-p"
+    ],
+    "title": "Sai & Tushar Wedding Film — Part 09",
+    "category": "Wedding & Event Films",
+    "primaryCategory": "Wedding & Event Films",
+    "description": "Emotional narrative cinema and celebratory highlights for Sai & Tushar Wedding Film — Part 09. Graded and timed with surgical pacing.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1bs3WVk4oqHg7_9eIXkBKxoQeFnNsxp-p=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1bs3WVk4oqHg7_9eIXkBKxoQeFnNsxp-p/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "DaVinci Resolve",
+      "Premiere Pro",
+      "Sony FX3"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Wedding Film",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1RFDyllcMzXyPAYRbj4b6mIPHnkxb34el",
+    "fileId": "1RFDyllcMzXyPAYRbj4b6mIPHnkxb34el",
+    "fileIds": [
+      "1RFDyllcMzXyPAYRbj4b6mIPHnkxb34el"
+    ],
+    "title": "Video 20260308 123046 Edit",
+    "category": "Wedding & Event Films",
+    "primaryCategory": "Wedding & Event Films",
+    "description": "Emotional narrative cinema and celebratory highlights for Video 20260308 123046 Edit. Graded and timed with surgical pacing.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1RFDyllcMzXyPAYRbj4b6mIPHnkxb34el=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1RFDyllcMzXyPAYRbj4b6mIPHnkxb34el/view",
+    "duration": "1:00",
+    "aspectRatio": "16:9",
+    "tools": [
+      "DaVinci Resolve",
+      "Premiere Pro",
+      "Sony FX3"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "4K UHD",
+    "tags": [
+      "Wedding Film",
+      "16:9 Master",
+      "4K 60FPS"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1MDAn0Vs0mIPiXX4YuUT0NO04luSBgO5a",
+    "fileId": "1MDAn0Vs0mIPiXX4YuUT0NO04luSBgO5a",
+    "fileIds": [
+      "1MDAn0Vs0mIPiXX4YuUT0NO04luSBgO5a"
+    ],
+    "title": "Newborn & Baby Celebration Film",
+    "category": "Delivery & Celebration Videos",
+    "primaryCategory": "Delivery & Celebration Videos",
+    "description": "Milestone delivery and heartfelt celebration cut for Newborn & Baby Celebration Film. Dynamic pacing, seamless cuts, and vivid color styling.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1MDAn0Vs0mIPiXX4YuUT0NO04luSBgO5a=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1MDAn0Vs0mIPiXX4YuUT0NO04luSBgO5a/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "Premiere Pro",
+      "After Effects",
+      "Sony A7S III"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Celebration Reel",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1LUInoMF_9pSXxHpomLIToGR6N4_vGOkw",
+    "fileId": "1LUInoMF_9pSXxHpomLIToGR6N4_vGOkw",
+    "fileIds": [
+      "1LUInoMF_9pSXxHpomLIToGR6N4_vGOkw"
+    ],
+    "title": "Milestone Birthday Celebration Reel",
+    "category": "Delivery & Celebration Videos",
+    "primaryCategory": "Delivery & Celebration Videos",
+    "description": "Milestone delivery and heartfelt celebration cut for Milestone Birthday Celebration Reel. Dynamic pacing, seamless cuts, and vivid color styling.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1LUInoMF_9pSXxHpomLIToGR6N4_vGOkw=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1LUInoMF_9pSXxHpomLIToGR6N4_vGOkw/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "Premiere Pro",
+      "After Effects",
+      "Sony A7S III"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Celebration Reel",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1Dg0Ue1DbDjz7XxBTl6-GbXlZ0UnOX3ue",
+    "fileId": "1Dg0Ue1DbDjz7XxBTl6-GbXlZ0UnOX3ue",
+    "fileIds": [
+      "1Dg0Ue1DbDjz7XxBTl6-GbXlZ0UnOX3ue"
+    ],
+    "title": "Luxury Vehicle Delivery — Cinematic Cut 03",
+    "category": "Delivery & Celebration Videos",
+    "primaryCategory": "Delivery & Celebration Videos",
+    "description": "Milestone delivery and heartfelt celebration cut for Luxury Vehicle Delivery — Cinematic Cut 03. Dynamic pacing, seamless cuts, and vivid color styling.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1Dg0Ue1DbDjz7XxBTl6-GbXlZ0UnOX3ue=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1Dg0Ue1DbDjz7XxBTl6-GbXlZ0UnOX3ue/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "Premiere Pro",
+      "After Effects",
+      "Sony A7S III"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Celebration Reel",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-13XCLomEchMy73s9Lz7SQp1hwYpbKPyh9",
+    "fileId": "13XCLomEchMy73s9Lz7SQp1hwYpbKPyh9",
+    "fileIds": [
+      "13XCLomEchMy73s9Lz7SQp1hwYpbKPyh9"
+    ],
+    "title": "Luxury Vehicle Delivery — Cinematic Cut 04",
+    "category": "Delivery & Celebration Videos",
+    "primaryCategory": "Delivery & Celebration Videos",
+    "description": "Milestone delivery and heartfelt celebration cut for Luxury Vehicle Delivery — Cinematic Cut 04. Dynamic pacing, seamless cuts, and vivid color styling.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/13XCLomEchMy73s9Lz7SQp1hwYpbKPyh9=w1280",
+    "videoUrl": "https://drive.google.com/file/d/13XCLomEchMy73s9Lz7SQp1hwYpbKPyh9/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "Premiere Pro",
+      "After Effects",
+      "Sony A7S III"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Celebration Reel",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1V8KdNyQqa4FgwSlzObdB-xzZSdlsyf3I",
+    "fileId": "1V8KdNyQqa4FgwSlzObdB-xzZSdlsyf3I",
+    "fileIds": [
+      "1V8KdNyQqa4FgwSlzObdB-xzZSdlsyf3I"
+    ],
+    "title": "Automobile Delivery Showcase (Cinematic Wide)",
+    "category": "Delivery & Celebration Videos",
+    "primaryCategory": "Delivery & Celebration Videos",
+    "description": "Milestone delivery and heartfelt celebration cut for Automobile Delivery Showcase (Cinematic Wide). Dynamic pacing, seamless cuts, and vivid color styling.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1V8KdNyQqa4FgwSlzObdB-xzZSdlsyf3I=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1V8KdNyQqa4FgwSlzObdB-xzZSdlsyf3I/view",
+    "duration": "1:00",
+    "aspectRatio": "16:9",
+    "tools": [
+      "Premiere Pro",
+      "After Effects",
+      "Sony A7S III"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Celebration Reel",
+      "16:9 Master",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1JGkQ1dDj3KPzbmkEySVsulBu5hrGGjai",
+    "fileId": "1JGkQ1dDj3KPzbmkEySVsulBu5hrGGjai",
+    "fileIds": [
+      "1JGkQ1dDj3KPzbmkEySVsulBu5hrGGjai"
+    ],
+    "title": "Anniversary & Couple Wishes Celebration",
+    "category": "Delivery & Celebration Videos",
+    "primaryCategory": "Delivery & Celebration Videos",
+    "description": "Milestone delivery and heartfelt celebration cut for Anniversary & Couple Wishes Celebration. Dynamic pacing, seamless cuts, and vivid color styling.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1JGkQ1dDj3KPzbmkEySVsulBu5hrGGjai=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1JGkQ1dDj3KPzbmkEySVsulBu5hrGGjai/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "Premiere Pro",
+      "After Effects",
+      "Sony A7S III"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Celebration Reel",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1Ae3fG9qAnMxqZt4o7Iy_5ldWD8QpgxuJ",
+    "fileId": "1Ae3fG9qAnMxqZt4o7Iy_5ldWD8QpgxuJ",
+    "fileIds": [
+      "1Ae3fG9qAnMxqZt4o7Iy_5ldWD8QpgxuJ"
+    ],
+    "title": "VID 20260204 094428 208",
+    "category": "Delivery & Celebration Videos",
+    "primaryCategory": "Delivery & Celebration Videos",
+    "description": "Milestone delivery and heartfelt celebration cut for VID 20260204 094428 208. Dynamic pacing, seamless cuts, and vivid color styling.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1Ae3fG9qAnMxqZt4o7Iy_5ldWD8QpgxuJ=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1Ae3fG9qAnMxqZt4o7Iy_5ldWD8QpgxuJ/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "Premiere Pro",
+      "After Effects",
+      "Sony A7S III"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Celebration Reel",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1Xneaas4g10V6kMBXBIIdOc6Iko07rnyJ",
+    "fileId": "1Xneaas4g10V6kMBXBIIdOc6Iko07rnyJ",
+    "fileIds": [
+      "1Xneaas4g10V6kMBXBIIdOc6Iko07rnyJ"
+    ],
+    "title": "Viral Aesthetic Reel — Kinetic Flow & Match Cuts",
+    "category": "Instagram Reels & Shorts",
+    "primaryCategory": "Instagram Reels & Shorts",
+    "description": "High-retention vertical short for Viral Aesthetic Reel — Kinetic Flow & Match Cuts. Engineered with instant 3-second hook rate, velocity curves, and sound design.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1Xneaas4g10V6kMBXBIIdOc6Iko07rnyJ=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1Xneaas4g10V6kMBXBIIdOc6Iko07rnyJ/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "After Effects",
+      "Premiere Pro",
+      "CapCut Pro"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Viral Short",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1H_g_vdWbvauM1Bhr_51R6n4CBqVDBl3H",
+    "fileId": "1H_g_vdWbvauM1Bhr_51R6n4CBqVDBl3H",
+    "fileIds": [
+      "1H_g_vdWbvauM1Bhr_51R6n4CBqVDBl3H"
+    ],
+    "title": "Cinematic Travel Reel — Wanderlust Cut 01",
+    "category": "Instagram Reels & Shorts",
+    "primaryCategory": "Instagram Reels & Shorts",
+    "description": "High-retention vertical short for Cinematic Travel Reel — Wanderlust Cut 01. Engineered with instant 3-second hook rate, velocity curves, and sound design.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1H_g_vdWbvauM1Bhr_51R6n4CBqVDBl3H=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1H_g_vdWbvauM1Bhr_51R6n4CBqVDBl3H/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "After Effects",
+      "Premiere Pro",
+      "CapCut Pro"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Viral Short",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1tuYSZNdlNiNWl37c1viFvjDYfeh730DS",
+    "fileId": "1tuYSZNdlNiNWl37c1viFvjDYfeh730DS",
+    "fileIds": [
+      "1tuYSZNdlNiNWl37c1viFvjDYfeh730DS"
+    ],
+    "title": "Cinematic Travel Odyssey — Widescreen Master (2:1)",
+    "category": "Instagram Reels & Shorts",
+    "primaryCategory": "Instagram Reels & Shorts",
+    "description": "High-retention vertical short for Cinematic Travel Odyssey — Widescreen Master (2:1). Engineered with instant 3-second hook rate, velocity curves, and sound design.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1tuYSZNdlNiNWl37c1viFvjDYfeh730DS=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1tuYSZNdlNiNWl37c1viFvjDYfeh730DS/view",
+    "duration": "1:00",
+    "aspectRatio": "2:1",
+    "tools": [
+      "After Effects",
+      "Premiere Pro",
+      "CapCut Pro"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "4K UHD",
+    "tags": [
+      "Viral Short",
+      "16:9 Master",
+      "4K 60FPS"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1e68zTtYzuXtCBoVD6_KWwIJByH7SfCsy",
+    "fileId": "1e68zTtYzuXtCBoVD6_KWwIJByH7SfCsy",
+    "fileIds": [
+      "1e68zTtYzuXtCBoVD6_KWwIJByH7SfCsy"
+    ],
+    "title": "Cinematic Travel Reel — Flow & Atmosphere Cut 02",
+    "category": "Instagram Reels & Shorts",
+    "primaryCategory": "Instagram Reels & Shorts",
+    "description": "High-retention vertical short for Cinematic Travel Reel — Flow & Atmosphere Cut 02. Engineered with instant 3-second hook rate, velocity curves, and sound design.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1e68zTtYzuXtCBoVD6_KWwIJByH7SfCsy=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1e68zTtYzuXtCBoVD6_KWwIJByH7SfCsy/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "After Effects",
+      "Premiere Pro",
+      "CapCut Pro"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "Viral Short",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1qbY7etnac0FYsen_JRpall88TLJ2O7FQ",
+    "fileId": "1qbY7etnac0FYsen_JRpall88TLJ2O7FQ",
+    "fileIds": [
+      "1qbY7etnac0FYsen_JRpall88TLJ2O7FQ"
+    ],
+    "title": "High-Energy Lifestyle Reel — Motion SFX Master",
+    "category": "Instagram Reels & Shorts",
+    "primaryCategory": "Instagram Reels & Shorts",
+    "description": "High-retention vertical short for High-Energy Lifestyle Reel — Motion SFX Master. Engineered with instant 3-second hook rate, velocity curves, and sound design.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1qbY7etnac0FYsen_JRpall88TLJ2O7FQ=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1qbY7etnac0FYsen_JRpall88TLJ2O7FQ/view",
+    "duration": "1:00",
+    "aspectRatio": "16:9",
+    "tools": [
+      "After Effects",
+      "Premiere Pro",
+      "CapCut Pro"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "4K UHD",
+    "tags": [
+      "Viral Short",
+      "16:9 Master",
+      "4K 60FPS"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1CGIpTgKU4i2vjfKjDdirFR4IFjn7hSAw",
+    "fileId": "1CGIpTgKU4i2vjfKjDdirFR4IFjn7hSAw",
+    "fileIds": [
+      "1CGIpTgKU4i2vjfKjDdirFR4IFjn7hSAw"
+    ],
+    "title": "Dr. Abdul Clinic — Brand Story & Medical UGC Ad",
+    "category": "Commercial & Brand Ads (UGC)",
+    "primaryCategory": "Commercial & Brand Ads (UGC)",
+    "description": "High-converting UGC & brand ad for Dr. Abdul Clinic — Brand Story & Medical UGC Ad. Engineered with retention hooks, velocity pacing, sound design, and persuasive call-to-action.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1CGIpTgKU4i2vjfKjDdirFR4IFjn7hSAw=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1CGIpTgKU4i2vjfKjDdirFR4IFjn7hSAw/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "Premiere Pro",
+      "After Effects",
+      "DaVinci Resolve",
+      "Photoshop"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "UGC Ad Creative",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-17MVZToPti7SEec2Zm1oYlGEHk7jXcFdj",
+    "fileId": "17MVZToPti7SEec2Zm1oYlGEHk7jXcFdj",
+    "fileIds": [
+      "17MVZToPti7SEec2Zm1oYlGEHk7jXcFdj"
+    ],
+    "title": "Premium Brand Commercial — Direct Response Master 01",
+    "category": "Commercial & Brand Ads (UGC)",
+    "primaryCategory": "Commercial & Brand Ads (UGC)",
+    "description": "High-converting UGC & brand ad for Premium Brand Commercial — Direct Response Master 01. Engineered with retention hooks, velocity pacing, sound design, and persuasive call-to-action.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/17MVZToPti7SEec2Zm1oYlGEHk7jXcFdj=w1280",
+    "videoUrl": "https://drive.google.com/file/d/17MVZToPti7SEec2Zm1oYlGEHk7jXcFdj/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "Premiere Pro",
+      "After Effects",
+      "DaVinci Resolve",
+      "Photoshop"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "UGC Ad Creative",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-128k2vqPaGn_NxQU_nmMZruGdS-KCMFJf",
+    "fileId": "128k2vqPaGn_NxQU_nmMZruGdS-KCMFJf",
+    "fileIds": [
+      "128k2vqPaGn_NxQU_nmMZruGdS-KCMFJf"
+    ],
+    "title": "High-Conversion E-Commerce Ad — Hook & Conversion 02",
+    "category": "Commercial & Brand Ads (UGC)",
+    "primaryCategory": "Commercial & Brand Ads (UGC)",
+    "description": "High-converting UGC & brand ad for High-Conversion E-Commerce Ad — Hook & Conversion 02. Engineered with retention hooks, velocity pacing, sound design, and persuasive call-to-action.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/128k2vqPaGn_NxQU_nmMZruGdS-KCMFJf=w1280",
+    "videoUrl": "https://drive.google.com/file/d/128k2vqPaGn_NxQU_nmMZruGdS-KCMFJf/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "Premiere Pro",
+      "After Effects",
+      "DaVinci Resolve",
+      "Photoshop"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "4K UHD",
+    "tags": [
+      "UGC Ad Creative",
+      "9:16 Reel",
+      "4K 60FPS"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-19VPmjmmnGhbXKIfpLPh80hvY2Y0wsQnz",
+    "fileId": "19VPmjmmnGhbXKIfpLPh80hvY2Y0wsQnz",
+    "fileIds": [
+      "19VPmjmmnGhbXKIfpLPh80hvY2Y0wsQnz"
+    ],
+    "title": "Dynamic Product Showcase — UGC Kinetic Cut 03",
+    "category": "Commercial & Brand Ads (UGC)",
+    "primaryCategory": "Commercial & Brand Ads (UGC)",
+    "description": "High-converting UGC & brand ad for Dynamic Product Showcase — UGC Kinetic Cut 03. Engineered with retention hooks, velocity pacing, sound design, and persuasive call-to-action.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/19VPmjmmnGhbXKIfpLPh80hvY2Y0wsQnz=w1280",
+    "videoUrl": "https://drive.google.com/file/d/19VPmjmmnGhbXKIfpLPh80hvY2Y0wsQnz/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "Premiere Pro",
+      "After Effects",
+      "DaVinci Resolve",
+      "Photoshop"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "UGC Ad Creative",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1XbfFRFewnqLYYjlvi6djx15DcOz8abiT",
+    "fileId": "1XbfFRFewnqLYYjlvi6djx15DcOz8abiT",
+    "fileIds": [
+      "1XbfFRFewnqLYYjlvi6djx15DcOz8abiT"
+    ],
+    "title": "Surgical Pacing Brand Reel — Viral Hook Campaign",
+    "category": "Commercial & Brand Ads (UGC)",
+    "primaryCategory": "Commercial & Brand Ads (UGC)",
+    "description": "High-converting UGC & brand ad for Surgical Pacing Brand Reel — Viral Hook Campaign. Engineered with retention hooks, velocity pacing, sound design, and persuasive call-to-action.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1XbfFRFewnqLYYjlvi6djx15DcOz8abiT=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1XbfFRFewnqLYYjlvi6djx15DcOz8abiT/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "Premiere Pro",
+      "After Effects",
+      "DaVinci Resolve",
+      "Photoshop"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "UGC Ad Creative",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "gdrive-1tHxeOzX9sBUrJL5KlUa-Tv8lO_ygzFhH",
+    "fileId": "1tHxeOzX9sBUrJL5KlUa-Tv8lO_ygzFhH",
+    "fileIds": [
+      "1tHxeOzX9sBUrJL5KlUa-Tv8lO_ygzFhH"
+    ],
+    "title": "Direct-to-Consumer UGC Ad — Lifestyle & Product Story",
+    "category": "Commercial & Brand Ads (UGC)",
+    "primaryCategory": "Commercial & Brand Ads (UGC)",
+    "description": "High-converting UGC & brand ad for Direct-to-Consumer UGC Ad — Lifestyle & Product Story. Engineered with retention hooks, velocity pacing, sound design, and persuasive call-to-action.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1tHxeOzX9sBUrJL5KlUa-Tv8lO_ygzFhH=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1tHxeOzX9sBUrJL5KlUa-Tv8lO_ygzFhH/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "Premiere Pro",
+      "After Effects",
+      "DaVinci Resolve",
+      "Photoshop"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "UGC Ad Creative",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "ai-video-neural-cinema",
+    "fileIds": [
+      "1GGgxMJ0DLcq-wHRG8a-_Ow6Q10OnbxKz"
+    ],
+    "title": "Neural Cinema — Generative AI Motion Sequence",
+    "category": "AI Video Production",
+    "primaryCategory": "AI Video Production",
+    "description": "Futuristic generative video production with neural visual effects, AI character animation, prompt-to-motion transitions, and synthetic visual design.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1GGgxMJ0DLcq-wHRG8a-_Ow6Q10OnbxKz=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1GGgxMJ0DLcq-wHRG8a-_Ow6Q10OnbxKz/view?usp=drive_link",
+    "duration": "0:45",
+    "aspectRatio": "9:16",
+    "tools": [
+      "Midjourney",
+      "Runway Gen-3",
+      "After Effects",
+      "Topaz Video AI"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "4K UHD",
+    "tags": [
+      "AI Video Production",
+      "Generative Motion",
+      "Runway Gen-3",
+      "9:16 Reel",
+      "4K UHD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  },
+  {
+    "id": "ai-video-motion-reel",
+    "fileIds": [
+      "1FtwUUj92ocEZygq64D_w_DE50AqfiUmh"
+    ],
+    "title": "AI Motion Reel — Generative Master Cut 01",
+    "category": "AI Video Production",
+    "primaryCategory": "AI Video Production",
+    "description": "Next-generation generative AI video production featuring high-fidelity neural motion VFX, dynamic prompt transitions, and synthetic visual storytelling.",
+    "thumbnail": "https://lh3.googleusercontent.com/d/1FtwUUj92ocEZygq64D_w_DE50AqfiUmh=w1280",
+    "videoUrl": "https://drive.google.com/file/d/1FtwUUj92ocEZygq64D_w_DE50AqfiUmh/view",
+    "duration": "0:30",
+    "aspectRatio": "9:16",
+    "tools": [
+      "Midjourney",
+      "Runway Gen-3",
+      "After Effects",
+      "Topaz AI"
+    ],
+    "featured": false,
+    "fps": "60 FPS",
+    "resolution": "1080p HD",
+    "tags": [
+      "AI Video Production",
+      "Generative Motion",
+      "Runway Gen-3",
+      "9:16 Reel",
+      "1080p HD"
+    ],
+    "source": "google-drive-sync",
+    "storageType": "drive",
+    "status": "published"
+  }
+];
 
 // Dynamic Categories for filtering
 export const PORTFOLIO_CATEGORIES = [
@@ -402,14 +1343,14 @@ export const SERVICES: Service[] = [
 export const SOFTWARE_STACK: SoftwareSkill[] = [
   {
     name: "Adobe Premiere Pro",
-    level: 95,
+    level: 80,
     category: "Video",
     description: "Primary non-linear editing suite for pacing, dialogue, continuity cuts, and multi-track timelines.",
     iconName: "Film"
   },
   {
     name: "Adobe After Effects",
-    level: 90,
+    level: 85,
     category: "Motion",
     description: "Motion graphics, particle systems, 3D titles, tracking, rotoscoping, and visual effects.",
     iconName: "Sparkles"
@@ -423,7 +1364,7 @@ export const SOFTWARE_STACK: SoftwareSkill[] = [
   },
   {
     name: "CapCut Pro",
-    level: 92,
+    level: 90,
     category: "Video",
     description: "Rapid vertical video editing, trending audio synchronization, and high-retention social content.",
     iconName: "Smartphone"

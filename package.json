@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -n \"SERVER,CLIENT\" -c \"magenta,cyan\" \"tsx server/src/index.ts\" \"vite\"",
+    "dev": "concurrently -n \"SERVER,CLIENT\" -c \"magenta,cyan\" \"tsx --watch server/src/index.ts\" \"vite\"",
     "dev:client": "vite",
-    "server": "tsx server/src/index.ts",
+    "server": "tsx --watch server/src/index.ts",
     "seed": "tsx prisma/seed.ts",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",

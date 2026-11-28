@@ -37,6 +37,10 @@ export const MobileTabBar: React.FC = () => {
   };
 
   const handleTabClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (window.location.pathname !== '/') {
+      window.location.href = `/${href}`;
+      return;
+    }
     e.preventDefault();
     const target = document.querySelector(href);
     if (target) {

@@ -25,8 +25,8 @@ export async function getCategories(req: Request, res: Response) {
     const categories = await prisma.category.findMany({
       where: { is_active: true },
       include: {
-        _count: {
-          select: { projects: true }
+        projects: {
+          select: { id: true, video_url: true, file_ids: true, status: true }
         }
       },
       orderBy: { sort_order: 'asc' }
@@ -60,12 +60,21 @@ export async function getCategories(req: Request, res: Response) {
       if (c.name === 'Instagram Reels & Shorts') extraCount = instagramDriveCount;
       if (c.name === 'AI Video Production') extraCount = aiDriveCount;
 
+      // Count published direct uploaded projects in this category (non-Google Drive synced)
+      const directUploads = (c.projects || []).filter(p => 
+        (p as any).status !== 'draft' && 
+        (!p.file_ids || p.file_ids === '[]') && 
+        (!p.video_url || !p.video_url.includes('drive.google.com'))
+      ).length;
+
+      const totalCount = extraCount + directUploads;
+
       return {
         id: c.id,
         name: c.name,
         slug: c.slug,
         sortOrder: c.sort_order,
-        projectCount: c._count.projects + extraCount
+        projectCount: totalCount
       };
     });
 

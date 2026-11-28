@@ -30,6 +30,10 @@ export const Navbar: React.FC = () => {
   }, []);
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (window.location.pathname !== '/') {
+      window.location.href = `/${href}`;
+      return;
+    }
     e.preventDefault();
     const target = document.querySelector(href);
     if (target) {

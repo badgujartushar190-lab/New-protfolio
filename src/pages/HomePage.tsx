@@ -28,7 +28,7 @@ export const HomePage: React.FC = () => {
         category: "Showreel",
         primaryCategory: "Showreel",
         description: "Creative Video Editor & Motion Designer showreel master cut featuring commercial campaigns, cinematic color grading, surgical pacing, and narrative continuity.",
-        thumbnail: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&q=80",
+        thumbnail: "/hero-showreel.jpg",
         videoUrl: "https://drive.google.com/file/d/1bvauM1Bhr_51R6n4CBqVDBl3H/preview",
         tools: ["Premiere Pro", "After Effects", "DaVinci Resolve"],
         duration: "01:24",

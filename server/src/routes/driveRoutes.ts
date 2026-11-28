@@ -5,7 +5,8 @@ import {
   getCommercialVideosHandler,
   getInstagramVideosHandler,
   getAiVideosHandler,
-  streamVideoHandler 
+  streamVideoHandler,
+  streamThumbnailHandler
 } from '../controllers/driveStreamController';
 
 const router = Router();
@@ -27,5 +28,8 @@ router.get('/ai-videos', getAiVideosHandler);
 
 // GET /api/drive/stream/:fileId - Direct HTTP range video streaming proxy
 router.get('/stream/:fileId', streamVideoHandler);
+
+// GET /api/drive/thumbnail/:fileId - Cached thumbnail proxy
+router.get('/thumbnail/:fileId', streamThumbnailHandler);
 
 export default router;

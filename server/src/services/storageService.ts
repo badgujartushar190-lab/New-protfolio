@@ -54,7 +54,7 @@ export const upload = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 150 * 1024 * 1024 // 150 MB max per video file, images smaller
+    fileSize: 500 * 1024 * 1024 // 500 MB max per video file
   }
 });
 

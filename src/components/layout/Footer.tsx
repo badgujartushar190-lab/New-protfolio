@@ -121,14 +121,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
         <div className="pt-8 border-t border-black/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-obsidian-subtle">
           <p>© {new Date().getFullYear()} {BRAND.fullName} ({BRAND.tag}). All rights reserved.</p>
           <div className="flex items-center gap-4">
-            <Link
-              to="/admin"
-              className="flex items-center gap-1.5 text-xs text-obsidian-subtle hover:text-royalViolet transition-colors cursor-pointer"
-              title="Admin Control Center"
-            >
-              <Shield size={13} />
-              <span>Admin Portal</span>
-            </Link>
             <span className="flex items-center gap-1">
               Engineered with Spatial Liquid Glass UI
             </span>

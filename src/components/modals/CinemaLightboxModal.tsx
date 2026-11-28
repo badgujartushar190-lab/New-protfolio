@@ -12,7 +12,7 @@ import { LiquidButton } from '../ui/LiquidButton';
 interface CinemaLightboxModalProps {
   project: Project | null;
   onClose: () => void;
-  onRequestSimilarEdit: (projectTitle: string) => void;
+  onRequestSimilarEdit?: (projectTitle: string) => void;
 }
 
 export const CinemaLightboxModal: React.FC<CinemaLightboxModalProps> = ({
@@ -90,8 +90,8 @@ export const CinemaLightboxModal: React.FC<CinemaLightboxModalProps> = ({
 
   const activeFileId = allFileIds[selectedCutIndex] || allFileIds[0] || (project.videoUrl ? extractGoogleDriveId(project.videoUrl) : null);
   
-  // Backend direct streaming endpoint supporting HTTP 206 Range requests
-  const directStreamUrl = activeFileId ? `/api/drive/stream/${activeFileId}` : null;
+  // Backend direct streaming endpoint supporting HTTP 206 Range requests (or direct uploaded video path)
+  const directStreamUrl = activeFileId ? `/api/drive/stream/${activeFileId}` : (project.videoUrl || null);
   const rawDriveEmbedUrl = activeFileId ? getGoogleDriveEmbedUrl(activeFileId) : null;
   const rawDriveViewUrl = activeFileId ? `https://drive.google.com/file/d/${activeFileId}/view?usp=sharing` : null;
 
@@ -445,7 +445,7 @@ export const CinemaLightboxModal: React.FC<CinemaLightboxModalProps> = ({
                 variant="violet"
                 size="sm"
                 onClick={() => {
-                  onRequestSimilarEdit(project.title);
+                  onRequestSimilarEdit?.(project.title);
                   onClose();
                 }}
                 icon={<ArrowRight className="w-4 h-4" />}

@@ -39,7 +39,7 @@ export const DELIVERY_FOLDER_ID = '1JLwr-LaUbEsccKIT1oPqkKf17nFSmxoW';
 export const COMMERCIAL_FOLDER_ID = '1Brfmpms9-o2eaWAk224acWya1TLu-DA4';
 export const INSTAGRAM_FOLDER_ID = '1Uhrhu-sHUBbmXd4fuUCkjgo7MY3Y26SZ';
 export const AI_VIDEO_FILE_ID = '1GGgxMJ0DLcq-wHRG8a-_Ow6Q10OnbxKz';
-export const AI_VIDEO_FOLDER_ID = process.env.AI_VIDEO_FOLDER_ID || '';
+export const AI_VIDEO_FOLDER_ID = process.env.AI_VIDEO_FOLDER_ID || '1PMAAEnd7wQMxgz9z0odP3YJQo1vTBno2';
 
 interface CacheEntry {
   timestamp: number;
@@ -223,6 +223,33 @@ const INSTAGRAM_CONFIG: FolderConfig = {
     `High-retention vertical short for ${title}. Engineered with instant 3-second hook rate, velocity curves, and sound design.`
 };
 
+const AI_CONFIG: FolderConfig = {
+  folderId: AI_VIDEO_FOLDER_ID,
+  categoryName: 'AI Video Production',
+  defaultTools: ['Midjourney', 'Runway Gen-3', 'After Effects', 'Topaz AI'],
+  cleanTitle: (filename: string, index: number, orientation: 'portrait' | 'landscape' | 'square') => {
+    const rawClean = filename
+      .replace(/\\/g, '')
+      .replace(/\.(mp4|mov|mkv|m4v|avi|webm)$/i, '')
+      .trim();
+    const lower = rawClean.toLowerCase();
+
+    if (lower.includes('whatsapp') || lower.includes('video')) {
+      return `AI Motion Reel — Generative Master Cut 0${index + 1}`;
+    }
+    if (lower.includes('neural') || lower.includes('dsah')) {
+      return 'Neural Cinema — Generative AI Motion Sequence';
+    }
+
+    return rawClean
+      .split(/[\s_-]+/)
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  },
+  getDescription: (title: string) =>
+    `Next-generation AI generative video production and neural visual motion sequence for ${title}. Crafted with prompt-to-motion transitions, character consistency, and visual VFX.`
+};
+
 /**
  * Core engine to fetch and parse any public Google Drive folder
  */
@@ -234,7 +261,8 @@ async function fetchFolderVideos(config: FolderConfig): Promise<DriveVideoItem[]
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Accept-Language': 'en-US,en;q=0.9'
-      }
+      },
+      signal: AbortSignal.timeout(6000)
     });
 
     if (!res.ok) {
@@ -269,7 +297,7 @@ async function fetchFolderVideos(config: FolderConfig): Promise<DriveVideoItem[]
         const modifiedTime = Number(f[10]) || Date.now();
         const sizeMB = (sizeBytes / (1024 * 1024)).toFixed(2);
 
-        const thumbnailUrl = `https://drive.google.com/thumbnail?id=${id}&sz=w1280`;
+        const thumbnailUrl = `https://lh3.googleusercontent.com/d/${id}=w1280`;
 
         // Default dimensions
         let width = 720;
@@ -277,10 +305,11 @@ async function fetchFolderVideos(config: FolderConfig): Promise<DriveVideoItem[]
         let aspectRatio: DriveVideoItem['aspectRatio'] = '9:16';
         let orientation: DriveVideoItem['orientation'] = 'portrait';
 
-        // Probe JPEG thumbnail header for true pixel dimensions
+        // Probe JPEG thumbnail header for true pixel dimensions (timeout after 2s)
         try {
           const thumbRes = await fetch(thumbnailUrl, {
-            headers: { 'User-Agent': 'Mozilla/5.0' }
+            headers: { 'User-Agent': 'Mozilla/5.0' },
+            signal: AbortSignal.timeout(2000)
           });
           if (thumbRes.ok) {
             const thumbBuf = Buffer.from(await thumbRes.arrayBuffer());
@@ -322,7 +351,8 @@ async function fetchFolderVideos(config: FolderConfig): Promise<DriveVideoItem[]
           'Wedding & Event Films': 'Wedding Film',
           'Delivery & Celebration Videos': 'Celebration Reel',
           'Commercial & Brand Ads (UGC)': 'UGC Ad Creative',
-          'Instagram Reels & Shorts': 'Viral Short'
+          'Instagram Reels & Shorts': 'Viral Short',
+          'AI Video Production': 'AI Generative Motion'
         };
 
         return {
@@ -457,16 +487,7 @@ export async function getAiFolderVideos(forceRefresh = false): Promise<DriveVide
   // 1. If AI_VIDEO_FOLDER_ID is provided, fetch dynamic videos from folder
   if (AI_VIDEO_FOLDER_ID) {
     try {
-      const folderVideos = await fetchFolderVideos({
-        folderId: AI_VIDEO_FOLDER_ID,
-        categoryName: 'AI Video Production',
-        defaultTools: ['Midjourney', 'Runway Gen-3', 'After Effects', 'Topaz AI'],
-        cleanTitle: (filename: string, idx: number) => {
-          let name = filename.replace(/\.(mp4|mov|mkv|m4v|webm)$/i, '').trim();
-          return `AI Generative Production — Cut 0${idx + 1}`;
-        },
-        getDescription: (title: string) => `Futuristic AI generative video production for ${title}.`
-      });
+      const folderVideos = await fetchFolderVideos(AI_CONFIG);
       aiVideos.push(...folderVideos);
     } catch (e) {
       console.warn('Could not load AI video folder:', e);
@@ -476,7 +497,7 @@ export async function getAiFolderVideos(forceRefresh = false): Promise<DriveVide
   // 2. Load dedicated file: 1GGgxMJ0DLcq-wHRG8a-_Ow6Q10OnbxKz
   const defaultFileId = AI_VIDEO_FILE_ID;
   if (!aiVideos.some(v => v.fileId === defaultFileId)) {
-    const thumbnailUrl = `https://drive.google.com/thumbnail?id=${defaultFileId}&sz=w1280`;
+    const thumbnailUrl = `https://lh3.googleusercontent.com/d/${defaultFileId}=w1280`;
     let width = 1080;
     let height = 1920;
     let aspectRatio: DriveVideoItem['aspectRatio'] = '9:16';

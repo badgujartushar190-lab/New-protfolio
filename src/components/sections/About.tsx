@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Film, Award, Users, Video, Sparkles, Check, ArrowUpRight, MessageSquare, Download } from 'lucide-react';
 import { BRAND, SOFTWARE_STACK } from '../../data/portfolioData';
 import { LiquidGlassCard } from '../ui/LiquidGlassCard';
@@ -26,7 +27,7 @@ export const About: React.FC = () => {
           </h2>
 
           <p className="text-base sm:text-lg text-obsidian-subtle leading-relaxed">
-            Over 5 years sculpting visual stories, transforming raw camera footage into high-yield commercials, viral short-form retention reels, and emotional heirloom films.
+            Over 2 years sculpting visual stories, transforming raw camera footage into high-yield commercials, viral short-form retention reels, and emotional heirloom films.
           </p>
         </div>
 
@@ -76,7 +77,7 @@ export const About: React.FC = () => {
                 <LiquidGlassCard variant="elevated" className="p-4 shadow-xl border border-white">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-royalViolet/10 flex items-center justify-center text-royalViolet font-black text-lg">
-                      5+
+                      2+
                     </div>
                     <div>
                       <p className="text-xs font-black text-obsidian">Years Experience</p>
@@ -101,7 +102,7 @@ export const About: React.FC = () => {
                 I am <strong className="text-obsidian font-bold">Tushar Badgujar</strong> (known as <strong className="text-obsidian font-bold">{BRAND.tag}</strong>), a creative video editor, motion graphics artist, and colorist dedicated to crafting visual masterpieces.
               </p>
               <p className="text-sm sm:text-base text-obsidian-subtle leading-relaxed">
-                With over five years operating at the intersection of cinematic storytelling and viral viewer retention, I help creators scale their audiences and brands tell unforgettable stories. Whether synchronizing fast-paced automotive sequences, grading emotional wedding vows, or animating 3D motion graphics, my workflow is built on surgical precision, clean sound design, and speed.
+                With over two years operating at the intersection of cinematic storytelling and viral viewer retention, I help creators scale their audiences and brands tell unforgettable stories. Whether synchronizing fast-paced automotive sequences, grading emotional wedding vows, or animating 3D motion graphics, my workflow is built on surgical precision, clean sound design, and speed.
               </p>
             </div>
 
@@ -161,11 +162,12 @@ export const About: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SOFTWARE_STACK.map((skill) => (
+            {SOFTWARE_STACK.map((skill, idx) => (
               <LiquidGlassCard
                 key={skill.name}
                 variant="standard"
-                className="p-5 border border-white/90 flex flex-col justify-between"
+                hoverEffect={true}
+                className="p-5 border border-white/90 flex flex-col justify-between group transition-all duration-300 hover:-translate-y-1 hover:shadow-liquid-hover"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -180,12 +182,31 @@ export const About: React.FC = () => {
                   </p>
                 </div>
 
-                {/* Progress Meter Bar */}
-                <div className="w-full h-2 bg-black/[0.04] rounded-full overflow-hidden p-0.5 border border-black/[0.03]">
-                  <div
-                    className="h-full bg-gradient-to-r from-royalViolet to-electricBlue rounded-full transition-all duration-1000"
-                    style={{ width: `${skill.level}%` }}
-                  />
+                {/* Horizontal Progress Meter Bar Track */}
+                <div className="w-full h-2 bg-black/[0.04] rounded-full overflow-hidden p-0.5 border border-black/[0.03] relative">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    whileInView={{ width: `${skill.level}%` }}
+                    viewport={{ once: true, margin: '-20px' }}
+                    transition={{
+                      duration: 1.3,
+                      delay: idx * 0.1,
+                      ease: [0.22, 1, 0.36, 1]
+                    }}
+                    className="h-full rounded-full relative overflow-hidden"
+                    style={{
+                      background: 'linear-gradient(90deg, #6d28d9 0%, #8b5cf6 50%, #a855f7 100%)',
+                      boxShadow: '0 0 10px rgba(139, 92, 246, 0.45)'
+                    }}
+                  >
+                    {/* Continuous light shimmer sweep gliding across the filled bar */}
+                    <span
+                      className="absolute inset-0 w-full h-full animate-line-shimmer pointer-events-none"
+                      style={{
+                        background: 'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%)'
+                      }}
+                    />
+                  </motion.div>
                 </div>
               </LiquidGlassCard>
             ))}

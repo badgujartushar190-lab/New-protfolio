@@ -51,6 +51,7 @@ model Project {
   tags          String?   // JSON string array of tags
   live_url      String?
   github_url    String?
+  status        String    @default("published")
   created_at    DateTime  @default(now())
 
   @@map("projects")
